@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plumb — nail mark calculator</title>
+<meta name="theme-color" content="#16181c">
+<meta name="description" content="Offline calculator for centered picture-hanging and TV-mount nail marks.">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAADA0lEQVR4nO3dv23TQRiA4RhlACrLhcssQMQAbJEZmIgZskUGQGGBDMEGoaIIkmUHfncX8j5PZze+4t7vzpL/7PaH4/MVRH1YvQBYSQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZAmANKuVy+g7On+9sXjm7vHRSvpcgKQJgDSBECaAEgTAGkCIE0ApAmANAGQJgDSBECazwIt9PObP+dZzQlAmgBIEwBpAiBNAKQJgDQBkCYA0gRAmgBIEwBpAiBNAKQJgDQBkCYA0gSwyPcvn1YvgSsBLHFq84tiPgFMdm6Ti2AuAUx06eYWwTy7/eHom9kX+B835eeHH6uX8OY5AUgTAGkCIM17gMkueS/h7j6PE2Cyc5vb5p9LAAuc2uQ2/3wCWMRmfxsEQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZAmANKuVy+g7OPX3csnHpYsI80JQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZC22x+Oz6sX8V483d9Oe62bu8dpr/WeOQFIE8CGZk1l0387AiBNABsbPZ1N/20JgDQBDDBqSpv+2xMAaQIYZOtpbfqPIQDSBECaAAba6tri+jOOAEgTwGD/Or1N/7EEQJoAJvjbKW76jycA0gQwyWunuek/hwBIE8BEl051038eAZAmANIEMNm5643rz1wCIE0AC5ya8qb/fAIgTQCL/DntTf81BECaABb6PfVN/3UEQJpfhybNCUCaAEj7BcSHSpPlgozeAAAAAElFTkSuQmCC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{
+  --graphite:#16181c;
+  --graphite-2:#1e2127;
+  --graphite-3:#272b33;
+  --chalk:#eceef2;
+  --chalk-dim:#9aa2b1;
+  --tape:#f2c14e;
+  --line:#4ea3d9;
+  --mark:#e2584d;
+  --rule:#333944;
+  --display:"Arial Narrow","Helvetica Neue Condensed","Liberation Sans Narrow",system-ui,sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--graphite);
+  color:var(--chalk);
+  font-family:var(--body);
+  font-size:15px;
+  line-height:1.45;
+  -webkit-text-size-adjust:100%;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+h1,h2,h3{margin:0}
+button,input,select{font:inherit;color:inherit}
+
+/* ---------- masthead ---------- */
+.masthead{
+  border-bottom:2px solid var(--tape);
+  background:var(--graphite-2);
+  padding:14px 18px 10px;
+  display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+}
+.wordmark{
+  font-family:var(--display);
+  font-weight:700;
+  font-size:34px;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  line-height:1;
+}
+.wordmark span{color:var(--tape)}
+.tagline{
+  font-family:var(--mono);
+  font-size:11px;
+  color:var(--chalk-dim);
+  letter-spacing:.08em;
+}
+.offline-note{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--chalk-dim)}
+
+.wrap{max-width:1180px;margin:0 auto;padding:18px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){
+  .wrap{grid-template-columns:minmax(0,420px) minmax(0,1fr);align-items:start}
+  .col-out{position:sticky;top:18px}
+}
+.col-in,.col-out{display:grid;gap:14px;min-width:0}
+
+/* ---------- panels ---------- */
+.panel{background:var(--graphite-2);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.panel > h2{
+  font-family:var(--display);
+  text-transform:uppercase;
+  letter-spacing:.18em;
+  font-size:14px;
+  font-weight:700;
+  padding:10px 14px;
+  background:var(--graphite-3);
+  border-bottom:1px solid var(--rule);
+  display:flex;align-items:center;gap:10px;
+}
+.panel > h2 .num{
+  font-family:var(--mono);
+  font-size:11px;
+  color:var(--graphite);
+  background:var(--tape);
+  border-radius:3px;
+  padding:1px 5px;
+  letter-spacing:0;
+}
+.panel-body{padding:14px;display:grid;gap:12px}
+
+/* ---------- fields ---------- */
+.field{display:grid;gap:5px;min-width:0}
+.field > label{font-size:12px;color:var(--chalk-dim);letter-spacing:.03em}
+.row{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+.row-3{display:grid;gap:12px;grid-template-columns:1fr 1fr 1fr}
+input[type=text],input[type=number],select{
+  width:100%;
+  background:var(--graphite);
+  border:1px solid var(--rule);
+  border-radius:7px;
+  padding:9px 10px;
+  font-family:var(--mono);
+  font-size:15px;
+}
+input:focus-visible,select:focus-visible,button:focus-visible{
+  outline:2px solid var(--tape);outline-offset:2px;
+}
+input[aria-invalid=true]{border-color:var(--mark)}
+.hint{font-size:11px;color:var(--chalk-dim);font-family:var(--mono)}
+
+.seg{display:flex;border:1px solid var(--rule);border-radius:7px;overflow:hidden}
+.seg button{
+  flex:1;background:var(--graphite);border:0;padding:9px 6px;cursor:pointer;
+  font-family:var(--display);text-transform:uppercase;letter-spacing:.1em;font-size:13px;
+  color:var(--chalk-dim);
+}
+.seg button[aria-pressed=true]{background:var(--tape);color:var(--graphite);font-weight:700}
+
+.btn{
+  background:var(--graphite-3);border:1px solid var(--rule);border-radius:7px;
+  padding:9px 14px;cursor:pointer;font-size:14px;
+}
+.btn:hover{border-color:var(--chalk-dim)}
+.btn-primary{
+  background:var(--tape);color:var(--graphite);border-color:var(--tape);font-weight:700;
+  font-family:var(--display);text-transform:uppercase;letter-spacing:.14em;font-size:16px;padding:12px;
+}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.btn-small{padding:5px 9px;font-size:12px;font-family:var(--mono)}
+
+.frame-list{display:grid;gap:8px}
+.frame-row{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:8px;align-items:center}
+.frame-row .tag{font-family:var(--mono);font-size:12px;color:var(--chalk-dim);width:22px}
+.hide{display:none !important}
+
+/* ---------- preview ---------- */
+.preview-wrap{padding:14px;background:
+  repeating-linear-gradient(0deg,transparent 0 23px,rgba(255,255,255,.03) 23px 24px),
+  repeating-linear-gradient(90deg,transparent 0 23px,rgba(255,255,255,.03) 23px 24px),
+  var(--graphite)}
+svg{display:block;width:100%;height:auto}
+
+/* ---------- results ---------- */
+.marks{display:grid;gap:10px}
+.mark-card{
+  border:1px solid var(--rule);border-left:3px solid var(--mark);
+  border-radius:8px;padding:10px 12px;background:var(--graphite);
+}
+.mark-card h3{
+  font-family:var(--display);text-transform:uppercase;letter-spacing:.14em;
+  font-size:13px;color:var(--chalk-dim);margin-bottom:6px;
+}
+.coord{display:flex;gap:14px;flex-wrap:wrap}
+.coord div{display:grid}
+.coord .k{font-size:10px;color:var(--chalk-dim);letter-spacing:.1em;text-transform:uppercase}
+.coord .v{font-family:var(--mono);font-size:22px;font-weight:600;color:var(--tape)}
+.coord .v-alt{color:var(--line)}
+.coord .sub{display:block;font-family:var(--mono);font-size:11px;font-weight:400;color:var(--chalk-dim);margin-top:2px}
+.meta{margin-top:6px;font-family:var(--mono);font-size:11.5px;color:var(--chalk-dim)}
+
+.warnings{display:grid;gap:6px}
+.warn{
+  border:1px solid var(--mark);border-radius:7px;padding:8px 10px;
+  font-size:13px;background:rgba(226,88,77,.08);
+}
+.empty{color:var(--chalk-dim);font-size:14px}
+.tape-wrap{max-width:1180px;margin:0 auto 18px;padding:0 18px}
+.tape-svg{width:100%;height:auto;display:block}
+.legend{font-family:var(--mono);font-size:11px;color:var(--chalk-dim);padding:0 14px 12px}
+footer{padding:0 18px 28px;font-family:var(--mono);font-size:11px;color:var(--chalk-dim);max-width:1180px;margin:0 auto}
+@media (prefers-reduced-motion:no-preference){
+  .mark-card{transition:border-color .15s ease}
+}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wordmark">Plumb<span>.</span></div>
+  <div class="tagline">centered nail marks · inches · offline</div>
+  <div class="offline-note" id="netnote">ready</div>
+</header>
+
+<div class="wrap">
+  <!-- ================= INPUTS ================= -->
+  <div class="col-in">
+
+    <section class="panel">
+      <h2><span class="num">1</span> The wall</h2>
+      <div class="panel-body">
+        <div class="row">
+          <div class="field">
+            <label for="wallW">Wall width</label>
+            <input type="text" id="wallW" inputmode="text" placeholder="120 or 120 1/2">
+          </div>
+          <div class="field">
+            <label for="wallH">Wall height</label>
+            <input type="text" id="wallH" placeholder="96">
+          </div>
+        </div>
+        <div class="field">
+          <label for="obstruct">Height of anything below it (couch back, mantel, wainscot) — 0 if nothing</label>
+          <input type="text" id="obstruct" placeholder="0">
+        </div>
+        <div class="hint">Type inches any way you like: 32, 32.5, 32 1/2, 32-1/2, 1/2.</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2><span class="num">2</span> How high</h2>
+      <div class="panel-body">
+        <div class="seg" role="group" aria-label="Vertical placement mode">
+          <button type="button" id="modeCenter" aria-pressed="true">Center on wall</button>
+          <button type="button" id="modeEye" aria-pressed="false">Eye level</button>
+        </div>
+        <div class="field" id="eyeField">
+          <label for="eyeH">Center of the artwork sits at this height</label>
+          <input type="text" id="eyeH" value="57">
+          <div class="btn-row">
+            <button type="button" class="btn btn-small" data-eye="57">57" gallery</button>
+            <button type="button" class="btn btn-small" data-eye="60">60" tall room</button>
+            <button type="button" class="btn btn-small" data-eye="42">42" seated TV</button>
+          </div>
+        </div>
+        <div class="hint" id="centerNote" style="display:none">Centers on the open wall above the obstruction, using wall height.</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2><span class="num">3</span> What's hanging</h2>
+      <div class="panel-body">
+        <div class="row">
+          <div class="field">
+            <label for="count">How many pieces</label>
+            <input type="number" id="count" value="1" min="1" max="12" step="1">
+          </div>
+          <div class="field">
+            <label for="uniform">Sizes</label>
+            <select id="uniform">
+              <option value="1">All the same</option>
+              <option value="0">Each one different</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="uniformSize" class="row">
+          <div class="field">
+            <label for="fw">Width of each</label>
+            <input type="text" id="fw" placeholder="14">
+          </div>
+          <div class="field">
+            <label for="fh">Height of each</label>
+            <input type="text" id="fh" placeholder="18">
+          </div>
+        </div>
+
+        <div id="perFrame" class="frame-list hide"></div>
+
+        <div class="field">
+          <label for="tvDiag">TV size helper — enter the diagonal, get the panel size</label>
+          <div class="btn-row">
+            <input type="text" id="tvDiag" placeholder="55" style="flex:1;min-width:90px">
+            <select id="tvRatio" style="width:auto">
+              <option value="1.7778">16:9</option>
+              <option value="2.3333">21:9</option>
+              <option value="1.6">16:10</option>
+            </select>
+            <button type="button" class="btn btn-small" id="tvFill">Fill size</button>
+          </div>
+          <div class="hint">Panels run about 1&quot; narrower than the marketing diagonal — measure yours if you can.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="layoutPanel">
+      <h2><span class="num">4</span> Arrangement</h2>
+      <div class="panel-body">
+        <div class="field">
+          <label for="layout">Shape of the group</label>
+          <select id="layout">
+            <option value="row">Across in a row</option>
+            <option value="col">Straight down</option>
+            <option value="stairUp">Stair climbing right</option>
+            <option value="stairDown">Stair dropping right</option>
+            <option value="grid">Grid</option>
+          </select>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="gap">Gap between pieces</label>
+            <input type="text" id="gap" value="3">
+          </div>
+          <div class="field" id="riseField">
+            <label for="rise">Rise per step</label>
+            <input type="text" id="rise" value="6">
+          </div>
+          <div class="field hide" id="colsField">
+            <label for="cols">Columns</label>
+            <input type="number" id="cols" value="2" min="1" max="6" step="1">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2><span class="num">5</span> The hardware</h2>
+      <div class="panel-body">
+        <div class="field">
+          <label for="hw">What holds it up</label>
+          <select id="hw">
+            <option value="single">One hook or nail</option>
+            <option value="two">Two points (D-rings, sawtooth pair)</option>
+            <option value="plate">TV / mount plate (bracket holes)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="drop" id="dropLabel">Drop — top of the piece down to the hanging point</label>
+          <input type="text" id="drop" placeholder="2">
+          <div class="hint" id="dropHint">With wire, pull it taut and measure to the peak.</div>
+        </div>
+        <div class="row">
+          <div class="field hide" id="spacingField">
+            <label for="spacing">Distance between the two points</label>
+            <input type="text" id="spacing" placeholder="8">
+          </div>
+          <div class="field hide" id="rowSpacingField">
+            <label for="rowSpacing">Distance between hole rows (0 if one row)</label>
+            <input type="text" id="rowSpacing" placeholder="0">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="calc" style="flex:1">Mark it</button>
+      <button type="button" class="btn" id="reset">Reset fields</button>
+    </div>
+
+    <section class="panel">
+      <h2><span class="num">6</span> Saved setups</h2>
+      <div class="panel-body">
+        <div class="btn-row">
+          <input type="text" id="presetName" placeholder="Name this setup" style="flex:1;min-width:120px">
+          <button type="button" class="btn" id="savePreset">Save</button>
+        </div>
+        <div class="field">
+          <select id="presetList"><option value="">No saved setups yet</option></select>
+          <div class="btn-row">
+            <button type="button" class="btn btn-small" id="loadPreset">Load</button>
+            <button type="button" class="btn btn-small" id="delPreset">Delete</button>
+          </div>
+        </div>
+        <div class="hint">Setups stay on this device. Your last entry reloads automatically.</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= OUTPUT ================= -->
+  <div class="col-out">
+    <section class="panel">
+      <h2>Elevation</h2>
+      <div class="preview-wrap"><svg id="preview" viewBox="0 0 600 380" role="img" aria-label="Scale drawing of the wall with nail marks"></svg></div>
+      <div class="legend">Red crosshair = drive it here. Blue dashes = wall centerline. Yellow line = center height of the group.</div>
+    </section>
+
+    <section class="panel">
+      <h2>Where to mark</h2>
+      <div class="panel-body">
+        <div class="warnings" id="warnings"></div>
+        <div class="marks" id="marks"><p class="empty">Fill in the wall and the piece, then hit Mark it.</p></div>
+        <div class="btn-row"><button type="button" class="btn" id="copy">Copy the list</button></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="tape-wrap">
+  <section class="panel">
+    <h2>Reading the tape</h2>
+    <div class="panel-body">
+      <svg class="tape-svg" viewBox="0 0 960 232" role="img" aria-label="Reference diagram of one inch on a tape measure, divided into sixteenths">
+        <line x1="40" y1="40" x2="920" y2="40" stroke="var(--chalk-dim)" stroke-width="2"/>
+
+        <!-- sixteenths -->
+        <g stroke="var(--chalk-dim)" stroke-width="1" font-family="var(--mono)" fill="var(--chalk-dim)">
+          <line x1="95" y1="40" x2="95" y2="85"/><text x="95" y="101" font-size="10.5" text-anchor="middle">1/16</text>
+          <line x1="205" y1="40" x2="205" y2="85"/><text x="205" y="101" font-size="10.5" text-anchor="middle">3/16</text>
+          <line x1="315" y1="40" x2="315" y2="85"/><text x="315" y="101" font-size="10.5" text-anchor="middle">5/16</text>
+          <line x1="425" y1="40" x2="425" y2="85"/><text x="425" y="101" font-size="10.5" text-anchor="middle">7/16</text>
+          <line x1="535" y1="40" x2="535" y2="85"/><text x="535" y="101" font-size="10.5" text-anchor="middle">9/16</text>
+          <line x1="645" y1="40" x2="645" y2="85"/><text x="645" y="101" font-size="10.5" text-anchor="middle">11/16</text>
+          <line x1="755" y1="40" x2="755" y2="85"/><text x="755" y="101" font-size="10.5" text-anchor="middle">13/16</text>
+          <line x1="865" y1="40" x2="865" y2="85"/><text x="865" y="101" font-size="10.5" text-anchor="middle">15/16</text>
+        </g>
+
+        <!-- eighths -->
+        <g stroke="var(--chalk-dim)" stroke-width="1.5" font-family="var(--mono)" fill="var(--chalk-dim)">
+          <line x1="150" y1="40" x2="150" y2="110"/><text x="150" y="126" font-size="13" text-anchor="middle">1/8</text>
+          <line x1="370" y1="40" x2="370" y2="110"/><text x="370" y="126" font-size="13" text-anchor="middle">3/8</text>
+          <line x1="590" y1="40" x2="590" y2="110"/><text x="590" y="126" font-size="13" text-anchor="middle">5/8</text>
+          <line x1="810" y1="40" x2="810" y2="110"/><text x="810" y="126" font-size="13" text-anchor="middle">7/8</text>
+        </g>
+
+        <!-- quarters -->
+        <g stroke="var(--chalk)" stroke-width="2" font-family="var(--mono)" fill="var(--chalk)" font-weight="600">
+          <line x1="260" y1="40" x2="260" y2="135"/><text x="260" y="151" font-size="16" text-anchor="middle">1/4</text>
+          <line x1="700" y1="40" x2="700" y2="135"/><text x="700" y="151" font-size="16" text-anchor="middle">3/4</text>
+        </g>
+
+        <!-- half, highlighted -->
+        <g stroke="var(--tape)" stroke-width="2.5" font-family="var(--mono)" fill="var(--tape)" font-weight="700">
+          <line x1="480" y1="40" x2="480" y2="160"/><text x="480" y="178" font-size="20" text-anchor="middle">1/2</text>
+        </g>
+
+        <!-- whole inch marks -->
+        <g stroke="var(--chalk)" stroke-width="3" font-family="var(--display)" fill="var(--chalk)" font-weight="700">
+          <line x1="40" y1="40" x2="40" y2="190"/><text x="40" y="222" font-size="30" text-anchor="middle">1</text>
+          <line x1="920" y1="40" x2="920" y2="190"/><text x="920" y="222" font-size="30" text-anchor="middle">2</text>
+        </g>
+      </svg>
+      <p class="hint">One inch, laid out in sixteenths. Longer marks are the easier ones to spot on your tape — half, quarters, eighths — same order Plumb rounds its answers to.</p>
+    </div>
+  </section>
+</div>
+
+<footer>
+  Measurements read from the left edge of the wall and up from the floor. Rounded to the nearest 1/16&quot;.
+  Plumb doesn't know where your studs are or what your wall can carry — check both before you drill.
+</footer>
+
+<script>
+// ==CORE-START==
+(function(root){
+"use strict";
+var Core = {};
+
+Core.parseMeasure = function(str){
+  if(str===null||str===undefined) return null;
+  var s = String(str).trim().replace(/["\u2033\u201d]/g,'').replace(/inches|inch|in\b/gi,'').trim();
+  if(!s) return null;
+  s = s.replace(/[\u2013\u2014-]/g,' ').replace(/\s+/g,' ').trim();
+  var parts = s.split(' ');
+  var total = 0;
+  for(var i=0;i<parts.length;i++){
+    var p = parts[i];
+    if(p.indexOf('/') > -1){
+      var bits = p.split('/');
+      if(bits.length !== 2) return null;
+      var a = Number(bits[0]), b = Number(bits[1]);
+      if(bits[0]==='' || bits[1]==='' || !isFinite(a) || !isFinite(b) || b === 0) return null;
+      total += a/b;
+    } else {
+      var n = Number(p);
+      if(p==='' || !isFinite(n)) return null;
+      total += n;
+    }
+  }
+  return total;
+};
+
+function gcd(a,b){ while(b){ var t=b; b=a%b; a=t; } return a; }
+
+Core.fmtFrac = function(v, den){
+  den = den || 16;
+  if(v===null||v===undefined||!isFinite(v)) return '—';
+  var neg = v < 0;
+  v = Math.abs(v);
+  var whole = Math.floor(v + 1e-9);
+  var frac = Math.round((v - whole) * den);
+  if(frac >= den){ whole += 1; frac = 0; }
+  var out;
+  if(frac === 0){
+    out = String(whole);
+  } else {
+    var g = gcd(frac, den);
+    var f = (frac/g) + '/' + (den/g);
+    out = whole === 0 ? f : (whole + ' ' + f);
+  }
+  return (neg?'-':'') + out + '"';
+};
+
+// Local-coordinate rectangles for the group, before it gets centered on the wall.
+Core.buildRects = function(items, layout, gap, rise, cols){
+  var rects = [], i, r, c;
+  if(layout === 'col'){
+    var y = 0;
+    for(i=0;i<items.length;i++){
+      rects.push({w:items[i].w, h:items[i].h, cx:0, cy:y - items[i].h/2});
+      y -= (items[i].h + gap);
+    }
+  } else if(layout === 'grid'){
+    var cellW = 0, cellH = 0;
+    for(i=0;i<items.length;i++){ cellW = Math.max(cellW, items[i].w); cellH = Math.max(cellH, items[i].h); }
+    for(i=0;i<items.length;i++){
+      r = Math.floor(i/cols); c = i % cols;
+      rects.push({
+        w:items[i].w, h:items[i].h,
+        cx: c*(cellW+gap) + cellW/2,
+        cy: -(r*(cellH+gap) + cellH/2)
+      });
+    }
+  } else {
+    // row, stairUp, stairDown all march to the right
+    var step = (layout==='stairUp') ? rise : (layout==='stairDown' ? -rise : 0);
+    var x = 0;
+    for(i=0;i<items.length;i++){
+      rects.push({w:items[i].w, h:items[i].h, cx:x + items[i].w/2, cy: i*step});
+      x += items[i].w + gap;
+    }
+  }
+  return rects;
+};
+
+Core.bbox = function(rects){
+  var minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+  for(var i=0;i<rects.length;i++){
+    var r = rects[i];
+    minX = Math.min(minX, r.cx - r.w/2);
+    maxX = Math.max(maxX, r.cx + r.w/2);
+    minY = Math.min(minY, r.cy - r.h/2);
+    maxY = Math.max(maxY, r.cy + r.h/2);
+  }
+  return {minX:minX,maxX:maxX,minY:minY,maxY:maxY,w:maxX-minX,h:maxY-minY,cx:(minX+maxX)/2,cy:(minY+maxY)/2};
+};
+
+Core.nailsFor = function(rect, hw){
+  var top = rect.cy + rect.h/2;
+  var y1 = top - hw.drop;
+  var out = [];
+  if(hw.type === 'single'){
+    out.push({x:rect.cx, y:y1});
+  } else if(hw.type === 'two'){
+    out.push({x:rect.cx - hw.spacing/2, y:y1});
+    out.push({x:rect.cx + hw.spacing/2, y:y1});
+  } else { // plate
+    var xs = [rect.cx - hw.spacing/2, rect.cx + hw.spacing/2];
+    var ys = (hw.rowSpacing > 0) ? [y1, y1 - hw.rowSpacing] : [y1];
+    for(var a=0;a<ys.length;a++){ for(var b=0;b<xs.length;b++){ out.push({x:xs[b], y:ys[a]}); } }
+  }
+  return out;
+};
+
+// The whole calculation. Everything in inches; y measured up from the floor.
+Core.solve = function(inp){
+  var warnings = [];
+  var rects = Core.buildRects(inp.items, inp.layout, inp.gap, inp.rise, inp.cols);
+  var bb = Core.bbox(rects);
+
+  var targetCy;
+  if(inp.mode === 'center'){
+    targetCy = inp.obstruct + (inp.wallH - inp.obstruct)/2;
+  } else {
+    targetCy = inp.eyeH;
+  }
+
+  var dx = inp.wallW/2 - bb.cx;
+  var dy = targetCy - bb.cy;
+
+  var placed = rects.map(function(r, i){
+    var cx = r.cx + dx, cy = r.cy + dy;
+    return {
+      index:i+1, w:r.w, h:r.h, cx:cx, cy:cy,
+      left:cx - r.w/2, right:cx + r.w/2,
+      top:cy + r.h/2, bottom:cy - r.h/2,
+      nails: Core.nailsFor({cx:cx, cy:cy, w:r.w, h:r.h}, inp.hw)
+    };
+  });
+
+  var gb = Core.bbox(placed.map(function(p){ return {cx:p.cx, cy:p.cy, w:p.w, h:p.h}; }));
+
+  // sanity checks
+  if(gb.w > inp.wallW) warnings.push('The group is ' + Core.fmtFrac(gb.w) + ' wide — wider than the wall. Shrink the gap or drop a piece.');
+  if(inp.wallH && gb.maxY > inp.wallH) warnings.push('The top piece would reach ' + Core.fmtFrac(gb.maxY) + ', above the ' + Core.fmtFrac(inp.wallH) + ' ceiling.');
+  if(gb.minY < 0) warnings.push('The bottom piece would run below the floor. Raise the center height.');
+  if(inp.obstruct > 0 && gb.minY < inp.obstruct) warnings.push('The bottom piece overlaps the ' + Core.fmtFrac(inp.obstruct) + ' obstruction below.');
+  placed.forEach(function(p){
+    p.nails.forEach(function(n){
+      if(n.y < 0) warnings.push('Piece ' + p.index + ' wants a nail below the floor. Check the drop.');
+      if(n.x < 0 || n.x > inp.wallW) warnings.push('Piece ' + p.index + ' wants a nail off the edge of the wall.');
+    });
+  });
+  if(inp.hw.drop > 0 && inp.items.some(function(it){ return inp.hw.drop >= it.h; })){
+    warnings.push('The drop is at least as big as the piece is tall — measure the drop from the top edge down.');
+  }
+  if((inp.hw.type==='two'||inp.hw.type==='plate') && inp.items.some(function(it){ return inp.hw.spacing > it.w; })){
+    warnings.push('The two points sit wider than the piece itself. Double-check that spacing.');
+  }
+
+  return {frames:placed, group:gb, targetCy:targetCy, warnings:warnings, obstruct:inp.obstruct};
+};
+
+if(typeof module !== 'undefined' && module.exports){ module.exports = Core; }
+root.Core = Core;
+})(typeof window !== 'undefined' ? window : this);
+// ==CORE-END==
+
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+var P = Core.parseMeasure, F = Core.fmtFrac;
+var mode = 'center';
+var LAST = 'plumb.last', PRESETS = 'plumb.presets';
+var lastResult = null;
+
+var FIELDS = ['wallW','wallH','obstruct','eyeH','count','uniform','fw','fh','layout','gap','rise','cols','hw','drop','spacing','rowSpacing'];
+
+/* ---------- per-piece size rows ---------- */
+function buildFrameRows(){
+  var n = Math.max(1, Math.min(12, parseInt($('count').value,10) || 1));
+  var host = $('perFrame');
+  var existing = {};
+  host.querySelectorAll('.frame-row').forEach(function(row){
+    existing[row.dataset.i] = [row.querySelector('.fw').value, row.querySelector('.fh').value];
+  });
+  host.innerHTML = '';
+  for(var i=0;i<n;i++){
+    var prev = existing[i] || ['',''];
+    var row = document.createElement('div');
+    row.className = 'frame-row';
+    row.dataset.i = i;
+    row.innerHTML = '<span class="tag">#' + (i+1) + '</span>' +
+      '<input type="text" class="fw" placeholder="width" aria-label="Width of piece ' + (i+1) + '">' +
+      '<input type="text" class="fh" placeholder="height" aria-label="Height of piece ' + (i+1) + '">' +
+      '<span class="tag"></span>';
+    host.appendChild(row);
+    row.querySelector('.fw').value = prev[0];
+    row.querySelector('.fh').value = prev[1];
+  }
+}
+
+/* ---------- show/hide ---------- */
+function syncUI(){
+  var n = parseInt($('count').value,10) || 1;
+  var uni = $('uniform').value === '1';
+  $('uniformSize').classList.toggle('hide', !uni);
+  $('perFrame').classList.toggle('hide', uni);
+  if(!uni) buildFrameRows();
+  $('layoutPanel').classList.toggle('hide', n < 2);
+
+  var lay = $('layout').value;
+  $('riseField').classList.toggle('hide', lay !== 'stairUp' && lay !== 'stairDown');
+  $('colsField').classList.toggle('hide', lay !== 'grid');
+
+  var hw = $('hw').value;
+  $('spacingField').classList.toggle('hide', hw === 'single');
+  $('rowSpacingField').classList.toggle('hide', hw !== 'plate');
+  $('dropLabel').textContent = hw === 'plate'
+    ? 'Drop — top of the TV down to the top row of bracket holes'
+    : 'Drop — top of the piece down to the hanging point';
+  $('dropHint').textContent = hw === 'plate'
+    ? 'Hold the bracket on the back of the TV and measure from the top edge.'
+    : 'With wire, pull it taut and measure to the peak.';
+  $('spacingField').querySelector('label').textContent = hw === 'plate'
+    ? 'Distance between the bracket hole columns'
+    : 'Distance between the two points';
+
+  $('eyeField').style.display = mode === 'eye' ? '' : 'none';
+  $('centerNote').style.display = mode === 'center' ? '' : 'none';
+  $('modeEye').setAttribute('aria-pressed', mode === 'eye');
+  $('modeCenter').setAttribute('aria-pressed', mode === 'center');
+}
+
+/* ---------- read + validate ---------- */
+function num(id, label, opts){
+  opts = opts || {};
+  var el = $(id);
+  var raw = el.value;
+  if(!String(raw).trim()){
+    if(opts.optional) { el.setAttribute('aria-invalid','false'); return opts.def || 0; }
+    el.setAttribute('aria-invalid','true');
+    throw new Error('Enter a value for ' + label + '.');
+  }
+  var v = P(raw);
+  if(v === null || !isFinite(v)){
+    el.setAttribute('aria-invalid','true');
+    throw new Error(label + ' isn\'t a measurement I can read. Try 14, 14.5 or 14 1/2.');
+  }
+  if(v < 0){ el.setAttribute('aria-invalid','true'); throw new Error(label + ' can\'t be negative.'); }
+  if(opts.positive && v === 0){ el.setAttribute('aria-invalid','true'); throw new Error(label + ' has to be more than zero.'); }
+  el.setAttribute('aria-invalid','false');
+  return v;
+}
+
+function readInputs(){
+  var n = Math.max(1, Math.min(12, parseInt($('count').value,10) || 1));
+  var items = [];
+  if($('uniform').value === '1'){
+    var w = num('fw','the width of each piece',{positive:true});
+    var h = num('fh','the height of each piece',{positive:true});
+    for(var i=0;i<n;i++) items.push({w:w,h:h});
+  } else {
+    var rows = $('perFrame').querySelectorAll('.frame-row');
+    for(var j=0;j<rows.length;j++){
+      var wi = P(rows[j].querySelector('.fw').value);
+      var hi = P(rows[j].querySelector('.fh').value);
+      var bad = (wi === null || hi === null || !(wi > 0) || !(hi > 0));
+      rows[j].querySelector('.fw').setAttribute('aria-invalid', (wi===null||!(wi>0)));
+      rows[j].querySelector('.fh').setAttribute('aria-invalid', (hi===null||!(hi>0)));
+      if(bad) throw new Error('Piece #' + (j+1) + ' needs a width and a height above zero.');
+      items.push({w:wi,h:hi});
+    }
+  }
+
+  var hwType = $('hw').value;
+  var hw = {
+    type: hwType,
+    drop: num('drop','the drop',{optional:true, def:0}),
+    spacing: hwType === 'single' ? 0 : num('spacing','the distance between points',{positive:true}),
+    rowSpacing: hwType === 'plate' ? num('rowSpacing','the distance between hole rows',{optional:true, def:0}) : 0
+  };
+
+  var wallH = num('wallH','the wall height',{optional:true, def:0});
+  if(mode === 'center' && !(wallH > 0)){
+    $('wallH').setAttribute('aria-invalid','true');
+    throw new Error('Centering on the wall needs the wall height.');
+  }
+
+  return {
+    wallW: num('wallW','the wall width',{positive:true}),
+    wallH: wallH,
+    obstruct: num('obstruct','the obstruction height',{optional:true, def:0}),
+    mode: mode,
+    eyeH: mode === 'eye' ? num('eyeH','the center height',{positive:true}) : 0,
+    items: items,
+    layout: n > 1 ? $('layout').value : 'row',
+    gap: n > 1 ? num('gap','the gap',{optional:true, def:0}) : 0,
+    rise: n > 1 ? num('rise','the rise per step',{optional:true, def:0}) : 0,
+    cols: Math.max(1, parseInt($('cols').value,10) || 1),
+    hw: hw
+  };
+}
+
+/* ---------- render ---------- */
+function renderMarks(res){
+  var host = $('marks');
+  var html = '';
+  var hasObstruct = res.obstruct > 0;
+  res.frames.forEach(function(f){
+    f.nails.forEach(function(nail, k){
+      var label = 'Piece ' + f.index + (f.nails.length > 1 ? ' · point ' + (k+1) : '');
+      var objectStat = hasObstruct
+        ? '<div><span class="k">Up from object</span><span class="v v-alt">' + F(nail.y - res.obstruct) + '</span></div>'
+        : '';
+      html += '<article class="mark-card"><h3>' + label + '</h3><div class="coord">' +
+        '<div><span class="k">From left wall edge</span><span class="v">' + F(nail.x) + '</span></div>' +
+        '<div><span class="k">Up from floor</span><span class="v">' + F(nail.y) + '</span></div>' +
+        objectStat +
+        '</div><div class="meta">Piece spans ' + F(f.left) + ' to ' + F(f.right) +
+        ' across · ' + F(f.bottom) + ' to ' + F(f.top) + ' high</div></article>';
+    });
+  });
+  var g = res.group;
+  html += '<article class="mark-card" style="border-left-color:var(--tape)"><h3>The group</h3><div class="meta">' +
+    'Overall ' + F(g.w) + ' wide by ' + F(g.h) + ' tall · center height ' + F(res.targetCy) +
+    ' · outer edges ' + F(g.minX) + ' and ' + F(g.maxX) + ' from the left.</div></article>';
+  host.innerHTML = html;
+
+  var wh = res.warnings.map(function(w){ return '<div class="warn">' + w + '</div>'; }).join('');
+  $('warnings').innerHTML = wh;
+}
+
+function textReport(res){
+  var lines = ['PLUMB — nail marks (from left wall edge, up from floor)'];
+  var hasObstruct = res.obstruct > 0;
+  res.frames.forEach(function(f){
+    f.nails.forEach(function(nail,k){
+      var extra = hasObstruct ? ', ' + F(nail.y - res.obstruct) + ' up from object' : '';
+      lines.push('Piece ' + f.index + (f.nails.length>1 ? ' point ' + (k+1) : '') +
+        ': ' + F(nail.x) + ' across, ' + F(nail.y) + ' up from floor' + extra);
+    });
+  });
+  lines.push('Group: ' + F(res.group.w) + ' x ' + F(res.group.h) + ', center at ' + F(res.targetCy));
+  res.warnings.forEach(function(w){ lines.push('! ' + w); });
+  return lines.join('\n');
+}
+
+function renderPreview(res, inp){
+  var svg = $('preview');
+  var VW = 600, VH = 380, pad = 34;
+  var wallW = inp.wallW;
+  var wallH = inp.wallH > 0 ? inp.wallH : Math.max(res.group.maxY + 12, 96);
+  var s = Math.min((VW - pad*2)/wallW, (VH - pad*2)/wallH);
+  var ox = (VW - wallW*s)/2, oy = VH - pad;
+  var X = function(v){ return ox + v*s; };
+  var Y = function(v){ return oy - v*s; };
+  var p = [];
+
+  p.push('<rect x="'+X(0)+'" y="'+Y(wallH)+'" width="'+(wallW*s)+'" height="'+(wallH*s)+'" fill="#1b1e24" stroke="#4b5462"/>');
+  p.push('<line x1="'+(X(0)-14)+'" y1="'+Y(0)+'" x2="'+(X(wallW)+14)+'" y2="'+Y(0)+'" stroke="#6b7686" stroke-width="2"/>');
+
+  // ruler ticks every 12"
+  for(var t=0;t<=wallW;t+=12){
+    p.push('<line x1="'+X(t)+'" y1="'+Y(0)+'" x2="'+X(t)+'" y2="'+(Y(0)+6)+'" stroke="#6b7686"/>');
+    p.push('<text x="'+X(t)+'" y="'+(Y(0)+18)+'" fill="#7d8695" font-size="9" font-family="monospace" text-anchor="middle">'+t+'</text>');
+  }
+  for(var u=0;u<=wallH;u+=12){
+    p.push('<line x1="'+X(0)+'" y1="'+Y(u)+'" x2="'+(X(0)-6)+'" y2="'+Y(u)+'" stroke="#6b7686"/>');
+    p.push('<text x="'+(X(0)-9)+'" y="'+(Y(u)+3)+'" fill="#7d8695" font-size="9" font-family="monospace" text-anchor="end">'+u+'</text>');
+  }
+
+  if(inp.obstruct > 0){
+    p.push('<rect x="'+X(0)+'" y="'+Y(inp.obstruct)+'" width="'+(wallW*s)+'" height="'+(inp.obstruct*s)+'" fill="rgba(255,255,255,.05)"/>');
+  }
+
+  p.push('<line x1="'+X(wallW/2)+'" y1="'+Y(wallH)+'" x2="'+X(wallW/2)+'" y2="'+Y(0)+'" stroke="#4ea3d9" stroke-width="1" stroke-dasharray="5 5" opacity=".8"/>');
+  p.push('<line x1="'+X(0)+'" y1="'+Y(res.targetCy)+'" x2="'+X(wallW)+'" y2="'+Y(res.targetCy)+'" stroke="#f2c14e" stroke-width="1" opacity=".55"/>');
+
+  res.frames.forEach(function(f){
+    p.push('<rect x="'+X(f.left)+'" y="'+Y(f.top)+'" width="'+(f.w*s)+'" height="'+(f.h*s)+'" fill="rgba(236,238,242,.07)" stroke="#eceef2" stroke-width="1.2"/>');
+    p.push('<text x="'+X(f.cx)+'" y="'+(Y(f.cy)+4)+'" fill="#9aa2b1" font-size="11" font-family="monospace" text-anchor="middle">'+f.index+'</text>');
+    f.nails.forEach(function(nail){
+      var cx = X(nail.x), cy = Y(nail.y);
+      p.push('<line x1="'+(cx-6)+'" y1="'+cy+'" x2="'+(cx+6)+'" y2="'+cy+'" stroke="#e2584d" stroke-width="1.6"/>');
+      p.push('<line x1="'+cx+'" y1="'+(cy-6)+'" x2="'+cx+'" y2="'+(cy+6)+'" stroke="#e2584d" stroke-width="1.6"/>');
+      p.push('<circle cx="'+cx+'" cy="'+cy+'" r="2.6" fill="#e2584d"/>');
+    });
+  });
+
+  svg.innerHTML = p.join('');
+}
+
+/* ---------- actions ---------- */
+function calculate(){
+  try{
+    var inp = readInputs();
+    var res = Core.solve(inp);
+    lastResult = res;
+    renderMarks(res);
+    renderPreview(res, inp);
+    saveLast();
+  } catch(err){
+    $('warnings').innerHTML = '<div class="warn">' + err.message + '</div>';
+    $('marks').innerHTML = '<p class="empty">Fix the field above and hit Mark it again.</p>';
+    lastResult = null;
+  }
+}
+
+/* ---------- storage ---------- */
+function snapshot(){
+  var o = {mode:mode, perFrame:[]};
+  FIELDS.forEach(function(f){ o[f] = $(f).value; });
+  $('perFrame').querySelectorAll('.frame-row').forEach(function(r){
+    o.perFrame.push([r.querySelector('.fw').value, r.querySelector('.fh').value]);
+  });
+  return o;
+}
+function restore(o){
+  if(!o) return;
+  mode = o.mode === 'center' ? 'center' : 'eye';
+  FIELDS.forEach(function(f){ if(o[f] !== undefined) $(f).value = o[f]; });
+  syncUI();
+  if(o.perFrame && o.perFrame.length){
+    var rows = $('perFrame').querySelectorAll('.frame-row');
+    for(var i=0;i<rows.length && i<o.perFrame.length;i++){
+      rows[i].querySelector('.fw').value = o.perFrame[i][0];
+      rows[i].querySelector('.fh').value = o.perFrame[i][1];
+    }
+  }
+}
+function store(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
+function load(key){ try{ return JSON.parse(localStorage.getItem(key)); }catch(e){ return null; } }
+function saveLast(){ store(LAST, snapshot()); }
+
+function refreshPresetList(){
+  var ps = load(PRESETS) || {};
+  var names = Object.keys(ps).sort();
+  var sel = $('presetList');
+  sel.innerHTML = names.length
+    ? names.map(function(n){ return '<option value="'+n.replace(/"/g,'&quot;')+'">'+n+'</option>'; }).join('')
+    : '<option value="">No saved setups yet</option>';
+}
+
+/* ---------- wiring ---------- */
+['count','uniform','layout','hw'].forEach(function(id){
+  $(id).addEventListener('change', function(){ syncUI(); saveLast(); });
+});
+$('count').addEventListener('input', function(){ syncUI(); });
+$('modeEye').addEventListener('click', function(){ mode='eye'; syncUI(); saveLast(); });
+$('modeCenter').addEventListener('click', function(){ mode='center'; syncUI(); saveLast(); });
+document.querySelectorAll('[data-eye]').forEach(function(b){
+  b.addEventListener('click', function(){ $('eyeH').value = b.dataset.eye; saveLast(); });
+});
+$('calc').addEventListener('click', calculate);
+document.addEventListener('keydown', function(e){
+  if(e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+  e.preventDefault();
+  if(e.target.id === 'presetName'){ $('savePreset').click(); }
+  else if(e.target.id === 'tvDiag'){ $('tvFill').click(); }
+  else { calculate(); }
+});
+
+$('tvFill').addEventListener('click', function(){
+  var d = P($('tvDiag').value), r = Number($('tvRatio').value);
+  if(d === null || !(d > 0)){ $('tvDiag').setAttribute('aria-invalid','true'); return; }
+  $('tvDiag').setAttribute('aria-invalid','false');
+  var h = d / Math.sqrt(1 + r*r), w = h * r;
+  $('uniform').value = '1'; syncUI();
+  $('fw').value = F(w).replace('"','');
+  $('fh').value = F(h).replace('"','');
+  $('hw').value = 'plate'; syncUI(); saveLast();
+});
+
+$('reset').addEventListener('click', function(){
+  if(!confirm('Clear every field? Saved setups stay put.')) return;
+  FIELDS.forEach(function(f){
+    var el = $(f);
+    if(el.tagName === 'SELECT'){ el.selectedIndex = 0; }
+    else { el.value = ''; }
+    el.setAttribute('aria-invalid','false');
+  });
+  $('count').value = '1'; $('eyeH').value = '57'; $('gap').value = '3';
+  $('rise').value = '6'; $('cols').value = '2'; $('obstruct').value = '0';
+  $('tvDiag').value = '';
+  mode = 'eye';
+  syncUI();
+  $('marks').innerHTML = '<p class="empty">Fill in the wall and the piece, then hit Mark it.</p>';
+  $('warnings').innerHTML = '';
+  $('preview').innerHTML = '';
+  saveLast();
+});
+
+$('savePreset').addEventListener('click', function(){
+  var name = $('presetName').value.trim();
+  if(!name){ $('presetName').setAttribute('aria-invalid','true'); return; }
+  $('presetName').setAttribute('aria-invalid','false');
+  var ps = load(PRESETS) || {};
+  ps[name] = snapshot();
+  store(PRESETS, ps);
+  $('presetName').value = '';
+  refreshPresetList();
+  $('presetList').value = name;
+});
+$('loadPreset').addEventListener('click', function(){
+  var ps = load(PRESETS) || {}, n = $('presetList').value;
+  if(ps[n]){ restore(ps[n]); calculate(); }
+});
+$('delPreset').addEventListener('click', function(){
+  var ps = load(PRESETS) || {}, n = $('presetList').value;
+  if(!ps[n]) return;
+  if(!confirm('Delete the setup "' + n + '"?')) return;
+  delete ps[n];
+  store(PRESETS, ps);
+  refreshPresetList();
+});
+
+$('copy').addEventListener('click', function(){
+  if(!lastResult){ $('copy').textContent = 'Nothing to copy yet'; setTimeout(function(){ $('copy').textContent='Copy the list'; },1600); return; }
+  var txt = textReport(lastResult);
+  var done = function(){ $('copy').textContent = 'Copied'; setTimeout(function(){ $('copy').textContent='Copy the list'; },1600); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done, function(){ fallbackCopy(txt, done); });
+  } else { fallbackCopy(txt, done); }
+});
+function fallbackCopy(txt, done){
+  var ta = document.createElement('textarea');
+  ta.value = txt; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); done(); }catch(e){ $('copy').textContent = 'Copy failed — select the text above'; }
+  document.body.removeChild(ta);
+}
+
+document.body.addEventListener('input', function(e){
+  if(e.target.matches('input')) saveLast();
+});
+
+// boot
+buildFrameRows();
+restore(load(LAST));
+syncUI();
+refreshPresetList();
+if(!load(LAST)){
+  $('wallW').value = '120'; $('wallH').value = '96'; $('obstruct').value = '0';
+  $('fw').value = '14'; $('fh').value = '18'; $('drop').value = '2';
+}
+function netnote(){ $('netnote').textContent = navigator.onLine ? 'ready' : 'offline · still works'; }
+window.addEventListener('online', netnote); window.addEventListener('offline', netnote); netnote();
+
+// Manifest built at runtime so the whole app stays in one file.
+try{
+  var mf = {
+    name: 'Plumb \u2014 nail mark calculator',
+    short_name: 'Plumb',
+    description: 'Offline calculator for centered picture-hanging and TV-mount nail marks.',
+    start_url: location.href,
+    scope: location.href,
+    display: 'standalone',
+    background_color: '#16181c',
+    theme_color: '#16181c',
+    icons: [
+      {src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAADA0lEQVR4nO3dv23TQRiA4RhlACrLhcssQMQAbJEZmIgZskUGQGGBDMEGoaIIkmUHfncX8j5PZze+4t7vzpL/7PaH4/MVRH1YvQBYSQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZAmANKuVy+g7On+9sXjm7vHRSvpcgKQJgDSBECaAEgTAGkCIE0ApAmANAGQJgDSBECazwIt9PObP+dZzQlAmgBIEwBpAiBNAKQJgDQBkCYA0gRAmgBIEwBpAiBNAKQJgDQBkCYA0gSwyPcvn1YvgSsBLHFq84tiPgFMdm6Ti2AuAUx06eYWwTy7/eHom9kX+B835eeHH6uX8OY5AUgTAGkCIM17gMkueS/h7j6PE2Cyc5vb5p9LAAuc2uQ2/3wCWMRmfxsEQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZAmANKuVy+g7OPX3csnHpYsI80JQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZC22x+Oz6sX8V483d9Oe62bu8dpr/WeOQFIE8CGZk1l0387AiBNABsbPZ1N/20JgDQBDDBqSpv+2xMAaQIYZOtpbfqPIQDSBECaAAba6tri+jOOAEgTwGD/Or1N/7EEQJoAJvjbKW76jycA0gQwyWunuek/hwBIE8BEl051038eAZAmANIEMNm5643rz1wCIE0AC5ya8qb/fAIgTQCL/DntTf81BECaABb6PfVN/3UEQJpfhybNCUCaAEj7BcSHSpPlgozeAAAAAElFTkSuQmCC', sizes: '192x192', type: 'image/png', purpose: 'any'},
+      {src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAKF0lEQVR4nO3csXEcRxBAUUGFAGShYMBkAmIxAGXBGBQRY2AWCEBFJsAglAFkUSpSRPEO2N2Znf+eDWMOTv9uFO7m7v7h6RcAIOXX0Q8AAI4nAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABB0O/oBwHG+fHx70c+9ef9p55cAo7kAAECQAACAIAEAAEECAACCBAAABAkAAAgSAAAQJAAAIEgAAECQAACAIAEAAEECAACCBAAABAkAAAgSAAAQJAAAIEgAAECQAACAIAEAAEECAACCBAAABAkAAAgSAAAQJAAAIEgAAECQAACAIAEAAEECAACCBAAABAkAAAgSAAAQdDv6AcBx/v7wNPoJwCRcAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIJuRz8A2N9ff/w++gnAZG7u7h+eRj8C2MdrB/+7x88bvQSYjT8BwKK22PpdDmBdAgAWtOXgFgGwJgEAi9ljYIsAWI8AgIXsOahFAKxFAABAkACARRyxobsCwDoEAAAE+R4A+I4td02+0wC+5QIAAEECAACCBAAABAkAAAgSAAAQJAAAIEgAAECQAACAIAEAAEG+CRAWsve3GPo2PViHCwAABAkAWMieG7rtH9YiAGAxewxqwx/WIwBgQVsObMMf1iQAYFFbDG7DH9blvwAg4Nr/DjD4YX0uABDw7vGzoQ58QwAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAE3Y5+AHCc3/68uewHH3d9BjABFwAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAgSAAAQJAAAIAgAQAAQQIAAIJu7u4fnkY/Akq+fHw7+glTevP+0+gnQIoLAAAECQA4mE33//xO4HgCAACCBAAMYOP9j98FjCEAACBIAMAgNl+/AxhJAABAkACAgWzAwCgCABhC/MBYAgAAggQADFbchIufGWYjAAAgSADABEobcemzwswEAAAECQCYhM0YOJIAAA4jcmAeAgAmYkACRxEAwCHEDcxFAABAkACAyay4Ka/4meDsBAAABAkAmJCNGdibAAB2JWZgTgIAJmVwAnsSAMBuRAzMSwDAxAxQYC8CANiFeIG5CQAACBIAMDmbNLAHAQBsTrTA/AQAnICBCmxNAACbEitwDgIATsJgBbYkAIDNiBQ4DwEAJ2LAAlsRAAAQJACATbhOwLkIADgZgxbYggAAXk2UwPkIADghAxd4LQEAvIoYgXMSAHBSBi/wGgIAeDERAuclAAAgSADAidnAgZcSAMCLiA84NwEAJ2cQAy8hAICriQ44PwEACzCQgWsJAOAqYgPWIABgEQYzcA0BAABBAgC4mCsDrEMAwEIMaOBSAgC4iLiAtQgAWIxBDVxCAAA/JSpgPQIAFmRgAz8jAAAgSADAora6ArgmwJoEAAAECQDgWbZ/WJcAgIUZ4MBzBADwQ+IB1iYAYHEGOfAjAgAAggQABFx7BXA1gPUJAAAIEgAQcelWb/uHBgEAAEECAPiX7R86BACEGPDAVwIAAIIEAMQ8dwVwHYAWAQAAQQIAgr7f9m3/0CMAACBIAEDU163f9g9NAgAAgm7u7h+eRj8CADiWCwAABAkAAAgSAAAQJAAAIEgAAECQAACAIAEAAEH/AOu4mqtUNcomAAAAAElFTkSuQmCC', sizes: '512x512', type: 'image/png', purpose: 'any'},
+      {src: 'data:image/png;base64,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', sizes: '512x512', type: 'image/png', purpose: 'maskable'}
+    ]
+  };
+  var mlink = document.createElement('link');
+  mlink.rel = 'manifest';
+  mlink.href = URL.createObjectURL(new Blob([JSON.stringify(mf)], {type: 'application/manifest+json'}));
+  document.head.appendChild(mlink);
+}catch(e){}
+})();
+</script>
+</body>
+</html>
