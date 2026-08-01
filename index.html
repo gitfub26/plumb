@@ -133,9 +133,12 @@ input[aria-invalid=true]{border-color:var(--mark)}
 .btn-row{display:flex;gap:8px;flex-wrap:wrap}
 .btn-small{padding:5px 9px;font-size:12px;font-family:var(--mono)}
 
-.frame-list{display:grid;gap:8px}
-.frame-row{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:8px;align-items:center}
-.frame-row .tag{font-family:var(--mono);font-size:12px;color:var(--chalk-dim);width:22px}
+.frame-list{display:grid;gap:10px}
+.frame-card{border:1px solid var(--rule);border-radius:8px;padding:10px;display:grid;gap:8px;background:var(--graphite)}
+.frame-card .fc-head{font-family:var(--mono);font-size:12px;color:var(--chalk-dim)}
+.frame-card .fc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.frame-card .field label{font-size:10px;color:var(--chalk-dim);letter-spacing:.03em}
+.frame-card .fc-last{font-size:11px;color:var(--chalk-dim);font-family:var(--mono);padding-top:9px}
 .hide{display:none !important}
 
 /* ---------- preview ---------- */
@@ -211,7 +214,7 @@ footer{padding:0 18px 28px;font-family:var(--mono);font-size:11px;color:var(--ch
       </div>
     </section>
 
-    <section class="panel">
+    <section class="panel" id="heightPanel">
       <h2><span class="num">2</span> How high</h2>
       <div class="panel-body">
         <div class="seg" role="group" aria-label="Vertical placement mode">
@@ -228,6 +231,7 @@ footer{padding:0 18px 28px;font-family:var(--mono);font-size:11px;color:var(--ch
           </div>
         </div>
         <div class="hint" id="centerNote" style="display:none">Centers on the open wall above the obstruction, using wall height.</div>
+        <div class="hint hide" id="stairlineHeightNote">Ignored — with "Follow real stairs" picked in Arrangement below, each piece's height comes from the stair line instead.</div>
       </div>
     </section>
 
@@ -260,6 +264,7 @@ footer{padding:0 18px 28px;font-family:var(--mono);font-size:11px;color:var(--ch
         </div>
 
         <div id="perFrame" class="frame-list hide"></div>
+        <p class="hint hide" id="perFrameHint">Leave a piece's drop or gap blank to fall back to the defaults in Arrangement and Hardware below.</p>
 
         <div class="field">
           <label for="tvDiag">TV size helper — enter the diagonal, get the panel size</label>
@@ -285,23 +290,49 @@ footer{padding:0 18px 28px;font-family:var(--mono);font-size:11px;color:var(--ch
           <select id="layout">
             <option value="row">Across in a row</option>
             <option value="col">Straight down</option>
-            <option value="stairUp">Stair climbing right</option>
-            <option value="stairDown">Stair dropping right</option>
+            <option value="stairUp">Stair-step climbing right</option>
+            <option value="stairDown">Stair-step dropping right</option>
+            <option value="stairline">Follow real stairs (level frames)</option>
             <option value="grid">Grid</option>
           </select>
         </div>
         <div class="row">
           <div class="field">
-            <label for="gap">Gap between pieces</label>
+            <label for="gap" id="gapLabel">Gap between pieces</label>
             <input type="text" id="gap" value="3">
-          </div>
-          <div class="field" id="riseField">
-            <label for="rise">Rise per step</label>
-            <input type="text" id="rise" value="6">
           </div>
           <div class="field hide" id="colsField">
             <label for="cols">Columns</label>
             <input type="number" id="cols" value="2" min="1" max="6" step="1">
+          </div>
+        </div>
+
+        <div class="field" id="riseField">
+          <label for="rise">Rise per step</label>
+          <input type="text" id="rise" value="6">
+        </div>
+
+        <div class="hide" id="stairlineFields">
+          <div class="hint">Hold a level or a straightedge along your actual stair rail or nosings and read the height off your tape at the left and right edges of the gallery area — that's the line these frames will follow.</div>
+          <div class="row">
+            <div class="field">
+              <label for="stairY1">Stair line height — left edge</label>
+              <input type="text" id="stairY1" placeholder="38">
+            </div>
+            <div class="field">
+              <label for="stairY2">Stair line height — right edge</label>
+              <input type="text" id="stairY2" placeholder="78">
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="stairStartX">First piece starts this far from the left wall edge</label>
+              <input type="text" id="stairStartX" value="0">
+            </div>
+            <div class="field">
+              <label for="stairGapDefault" id="stairGapDefaultLabel">Default height above the stair line</label>
+              <input type="text" id="stairGapDefault" value="4">
+            </div>
           </div>
         </div>
       </div>
@@ -485,13 +516,22 @@ Core.fmtFrac = function(v, den){
 };
 
 // Local-coordinate rectangles for the group, before it gets centered on the wall.
+// gap can be a single number (same gap everywhere) or an array of items.length-1
+// numbers, one per slot between consecutive pieces (row/col/stair layouts only).
 Core.buildRects = function(items, layout, gap, rise, cols){
   var rects = [], i, r, c;
+  var gapAt = function(idx){
+    if(Array.isArray(gap)) return (gap[idx] !== undefined && isFinite(gap[idx])) ? gap[idx] : 0;
+    return gap;
+  };
+  var scalarGap = Array.isArray(gap)
+    ? (gap.length ? gap.reduce(function(a,b){ return a + (isFinite(b)?b:0); },0) / gap.length : 0)
+    : gap;
   if(layout === 'col'){
     var y = 0;
     for(i=0;i<items.length;i++){
       rects.push({w:items[i].w, h:items[i].h, cx:0, cy:y - items[i].h/2});
-      y -= (items[i].h + gap);
+      y -= (items[i].h + gapAt(i));
     }
   } else if(layout === 'grid'){
     var cellW = 0, cellH = 0;
@@ -500,8 +540,8 @@ Core.buildRects = function(items, layout, gap, rise, cols){
       r = Math.floor(i/cols); c = i % cols;
       rects.push({
         w:items[i].w, h:items[i].h,
-        cx: c*(cellW+gap) + cellW/2,
-        cy: -(r*(cellH+gap) + cellH/2)
+        cx: c*(cellW+scalarGap) + cellW/2,
+        cy: -(r*(cellH+scalarGap) + cellH/2)
       });
     }
   } else {
@@ -510,7 +550,7 @@ Core.buildRects = function(items, layout, gap, rise, cols){
     var x = 0;
     for(i=0;i<items.length;i++){
       rects.push({w:items[i].w, h:items[i].h, cx:x + items[i].w/2, cy: i*step});
-      x += items[i].w + gap;
+      x += items[i].w + gapAt(i);
     }
   }
   return rects;
@@ -545,9 +585,52 @@ Core.nailsFor = function(rect, hw){
   return out;
 };
 
+// Turns already-positioned rectangles (final wall coordinates) into nail points,
+// a bounding box, and sanity-check warnings. Shared by the centered layouts and
+// the real-staircase layout, which position rects very differently up front.
+Core.placeAndWarn = function(rects, inp){
+  var warnings = [];
+  var placed = rects.map(function(r, i){
+    var cx = r.cx, cy = r.cy;
+    var itemDrop = (inp.items[i] && isFinite(inp.items[i].drop)) ? inp.items[i].drop : inp.hw.drop;
+    var hwLocal = (itemDrop === inp.hw.drop) ? inp.hw : (function(){
+      var o = {}; for(var k in inp.hw){ o[k] = inp.hw[k]; } o.drop = itemDrop; return o;
+    })();
+    return {
+      index:i+1, w:r.w, h:r.h, cx:cx, cy:cy,
+      left:cx - r.w/2, right:cx + r.w/2,
+      top:cy + r.h/2, bottom:cy - r.h/2,
+      drop:itemDrop,
+      nails: Core.nailsFor({cx:cx, cy:cy, w:r.w, h:r.h}, hwLocal)
+    };
+  });
+
+  var gb = Core.bbox(placed.map(function(p){ return {cx:p.cx, cy:p.cy, w:p.w, h:p.h}; }));
+
+  if(gb.w > inp.wallW) warnings.push('The group is ' + Core.fmtFrac(gb.w) + ' wide — wider than the wall. Shrink the gap or drop a piece.');
+  if(inp.wallH && gb.maxY > inp.wallH) warnings.push('The top piece would reach ' + Core.fmtFrac(gb.maxY) + ', above the ' + Core.fmtFrac(inp.wallH) + ' ceiling.');
+  if(gb.minY < 0) warnings.push('The bottom piece would run below the floor.');
+  if(inp.obstruct > 0 && gb.minY < inp.obstruct) warnings.push('The bottom piece overlaps the ' + Core.fmtFrac(inp.obstruct) + ' obstruction below.');
+  placed.forEach(function(p){
+    p.nails.forEach(function(n){
+      if(n.y < 0) warnings.push('Piece ' + p.index + ' wants a nail below the floor. Check the drop.');
+      if(n.x < 0 || n.x > inp.wallW) warnings.push('Piece ' + p.index + ' wants a nail off the edge of the wall.');
+    });
+  });
+  if(placed.some(function(p){ return p.drop > 0 && p.drop >= p.h; })){
+    warnings.push('The drop is at least as big as the piece is tall — measure the drop from the top edge down.');
+  }
+  if((inp.hw.type==='two'||inp.hw.type==='plate') && inp.items.some(function(it){ return inp.hw.spacing > it.w; })){
+    warnings.push('The two points sit wider than the piece itself. Double-check that spacing.');
+  }
+
+  return {frames:placed, group:gb, warnings:warnings};
+};
+
 // The whole calculation. Everything in inches; y measured up from the floor.
 Core.solve = function(inp){
-  var warnings = [];
+  if(inp.layout === 'stairline'){ return Core.solveStairline(inp); }
+
   var rects = Core.buildRects(inp.items, inp.layout, inp.gap, inp.rise, inp.cols);
   var bb = Core.bbox(rects);
 
@@ -560,38 +643,41 @@ Core.solve = function(inp){
 
   var dx = inp.wallW/2 - bb.cx;
   var dy = targetCy - bb.cy;
+  var shifted = rects.map(function(r){ return {w:r.w, h:r.h, cx:r.cx+dx, cy:r.cy+dy}; });
 
-  var placed = rects.map(function(r, i){
-    var cx = r.cx + dx, cy = r.cy + dy;
-    return {
-      index:i+1, w:r.w, h:r.h, cx:cx, cy:cy,
-      left:cx - r.w/2, right:cx + r.w/2,
-      top:cy + r.h/2, bottom:cy - r.h/2,
-      nails: Core.nailsFor({cx:cx, cy:cy, w:r.w, h:r.h}, inp.hw)
-    };
-  });
+  var pw = Core.placeAndWarn(shifted, inp);
+  return {frames:pw.frames, group:pw.group, targetCy:targetCy, warnings:pw.warnings, obstruct:inp.obstruct};
+};
 
-  var gb = Core.bbox(placed.map(function(p){ return {cx:p.cx, cy:p.cy, w:p.w, h:p.h}; }));
+// Positions each piece directly against a real staircase line, defined by its
+// height at the wall's left and right edges. Each piece keeps its own vertical
+// offset above that line, so an uneven, organic run of frames still tracks the
+// stairs exactly — no assumption that pieces are evenly spaced or the same size.
+Core.solveStairline = function(inp){
+  var lineY = function(x){
+    return inp.stairY1 + (inp.stairY2 - inp.stairY1) * (inp.wallW ? (x / inp.wallW) : 0);
+  };
+  var gapAt = function(idx){
+    if(Array.isArray(inp.gap)) return (inp.gap[idx] !== undefined && isFinite(inp.gap[idx])) ? inp.gap[idx] : 0;
+    return inp.gap;
+  };
 
-  // sanity checks
-  if(gb.w > inp.wallW) warnings.push('The group is ' + Core.fmtFrac(gb.w) + ' wide — wider than the wall. Shrink the gap or drop a piece.');
-  if(inp.wallH && gb.maxY > inp.wallH) warnings.push('The top piece would reach ' + Core.fmtFrac(gb.maxY) + ', above the ' + Core.fmtFrac(inp.wallH) + ' ceiling.');
-  if(gb.minY < 0) warnings.push('The bottom piece would run below the floor. Raise the center height.');
-  if(inp.obstruct > 0 && gb.minY < inp.obstruct) warnings.push('The bottom piece overlaps the ' + Core.fmtFrac(inp.obstruct) + ' obstruction below.');
-  placed.forEach(function(p){
-    p.nails.forEach(function(n){
-      if(n.y < 0) warnings.push('Piece ' + p.index + ' wants a nail below the floor. Check the drop.');
-      if(n.x < 0 || n.x > inp.wallW) warnings.push('Piece ' + p.index + ' wants a nail off the edge of the wall.');
-    });
-  });
-  if(inp.hw.drop > 0 && inp.items.some(function(it){ return inp.hw.drop >= it.h; })){
-    warnings.push('The drop is at least as big as the piece is tall — measure the drop from the top edge down.');
+  var rects = [];
+  var x = isFinite(inp.stairStartX) ? inp.stairStartX : 0;
+  for(var i=0;i<inp.items.length;i++){
+    var it = inp.items[i];
+    var cx = x + it.w/2;
+    var gapAbove = isFinite(it.stairGap) ? it.stairGap : inp.stairGapDefault;
+    var bottomY = lineY(cx) + gapAbove;
+    var cy = bottomY + it.h/2;
+    rects.push({w:it.w, h:it.h, cx:cx, cy:cy});
+    x += it.w + gapAt(i);
   }
-  if((inp.hw.type==='two'||inp.hw.type==='plate') && inp.items.some(function(it){ return inp.hw.spacing > it.w; })){
-    warnings.push('The two points sit wider than the piece itself. Double-check that spacing.');
-  }
 
-  return {frames:placed, group:gb, targetCy:targetCy, warnings:warnings, obstruct:inp.obstruct};
+  var pw = Core.placeAndWarn(rects, inp);
+  var result = {frames:pw.frames, group:pw.group, targetCy:null, warnings:pw.warnings, obstruct:0};
+  result.stairIncline = Math.atan2(inp.stairY2 - inp.stairY1, inp.wallW || 1) * 180 / Math.PI;
+  return result;
 };
 
 if(typeof module !== 'undefined' && module.exports){ module.exports = Core; }
@@ -607,29 +693,50 @@ var mode = 'center';
 var LAST = 'plumb.last', PRESETS = 'plumb.presets';
 var lastResult = null;
 
-var FIELDS = ['wallW','wallH','obstruct','eyeH','count','uniform','fw','fh','layout','gap','rise','cols','hw','drop','spacing','rowSpacing'];
+var FIELDS = ['wallW','wallH','obstruct','eyeH','count','uniform','fw','fh','layout','gap','rise','cols','hw','drop','spacing','rowSpacing','stairY1','stairY2','stairStartX','stairGapDefault'];
 
 /* ---------- per-piece size rows ---------- */
 function buildFrameRows(){
   var n = Math.max(1, Math.min(12, parseInt($('count').value,10) || 1));
+  var isStairline = $('layout').value === 'stairline';
   var host = $('perFrame');
   var existing = {};
-  host.querySelectorAll('.frame-row').forEach(function(row){
-    existing[row.dataset.i] = [row.querySelector('.fw').value, row.querySelector('.fh').value];
+  host.querySelectorAll('.frame-card').forEach(function(row){
+    var fd = row.querySelector('.fdrop'), fg = row.querySelector('.fgap'), fs = row.querySelector('.fstair');
+    existing[row.dataset.i] = [
+      row.querySelector('.fw').value,
+      row.querySelector('.fh').value,
+      fd ? fd.value : '',
+      fg ? fg.value : '',
+      fs ? fs.value : ''
+    ];
   });
   host.innerHTML = '';
   for(var i=0;i<n;i++){
-    var prev = existing[i] || ['',''];
-    var row = document.createElement('div');
-    row.className = 'frame-row';
-    row.dataset.i = i;
-    row.innerHTML = '<span class="tag">#' + (i+1) + '</span>' +
-      '<input type="text" class="fw" placeholder="width" aria-label="Width of piece ' + (i+1) + '">' +
-      '<input type="text" class="fh" placeholder="height" aria-label="Height of piece ' + (i+1) + '">' +
-      '<span class="tag"></span>';
-    host.appendChild(row);
-    row.querySelector('.fw').value = prev[0];
-    row.querySelector('.fh').value = prev[1];
+    var prev = existing[i] || ['','','','',''];
+    var isLast = (i === n-1);
+    var card = document.createElement('div');
+    card.className = 'frame-card';
+    card.dataset.i = i;
+    card.innerHTML =
+      '<div class="fc-head">Piece #' + (i+1) + '</div>' +
+      '<div class="fc-grid">' +
+        '<div class="field"><label>Width</label><input type="text" class="fw" placeholder="width" aria-label="Width of piece ' + (i+1) + '"></div>' +
+        '<div class="field"><label>Height</label><input type="text" class="fh" placeholder="height" aria-label="Height of piece ' + (i+1) + '"></div>' +
+        '<div class="field"><label>Drop (blank = default)</label><input type="text" class="fdrop" placeholder="uses default" aria-label="Drop for piece ' + (i+1) + '"></div>' +
+        (isLast
+          ? '<div class="field"><label>&nbsp;</label><div class="fc-last">last piece — no gap after it</div></div>'
+          : '<div class="field"><label>Gap to next (blank = default)</label><input type="text" class="fgap" placeholder="uses default" aria-label="Gap after piece ' + (i+1) + '"></div>') +
+      '</div>' +
+      (isStairline
+        ? '<div class="field"><label>Height above the stair line (blank = default)</label><input type="text" class="fstair" placeholder="uses default" aria-label="Height above the stair line for piece ' + (i+1) + '"></div>'
+        : '');
+    host.appendChild(card);
+    card.querySelector('.fw').value = prev[0];
+    card.querySelector('.fh').value = prev[1];
+    var fdEl = card.querySelector('.fdrop'); if(fdEl) fdEl.value = prev[2];
+    var fgEl = card.querySelector('.fgap'); if(fgEl) fgEl.value = prev[3];
+    var fsEl = card.querySelector('.fstair'); if(fsEl) fsEl.value = prev[4];
   }
 }
 
@@ -639,19 +746,25 @@ function syncUI(){
   var uni = $('uniform').value === '1';
   $('uniformSize').classList.toggle('hide', !uni);
   $('perFrame').classList.toggle('hide', uni);
+  $('perFrameHint').classList.toggle('hide', uni);
   if(!uni) buildFrameRows();
   $('layoutPanel').classList.toggle('hide', n < 2);
 
   var lay = $('layout').value;
-  $('riseField').classList.toggle('hide', lay !== 'stairUp' && lay !== 'stairDown');
+  var isFixedStair = (lay === 'stairUp' || lay === 'stairDown');
+  var isStairline = (lay === 'stairline');
+  $('riseField').classList.toggle('hide', !isFixedStair);
+  $('stairlineFields').classList.toggle('hide', !isStairline);
   $('colsField').classList.toggle('hide', lay !== 'grid');
+  $('stairGapDefaultLabel').textContent = 'Default height above the stair line' + (uni ? '' : ' (used when a piece\u2019s own is blank)');
 
   var hw = $('hw').value;
   $('spacingField').classList.toggle('hide', hw === 'single');
   $('rowSpacingField').classList.toggle('hide', hw !== 'plate');
-  $('dropLabel').textContent = hw === 'plate'
+  var baseDropLabel = hw === 'plate'
     ? 'Drop — top of the TV down to the top row of bracket holes'
     : 'Drop — top of the piece down to the hanging point';
+  $('dropLabel').textContent = baseDropLabel + (uni ? '' : ' (default — used when a piece\u2019s own drop is blank)');
   $('dropHint').textContent = hw === 'plate'
     ? 'Hold the bracket on the back of the TV and measure from the top edge.'
     : 'With wire, pull it taut and measure to the peak.';
@@ -659,8 +772,12 @@ function syncUI(){
     ? 'Distance between the bracket hole columns'
     : 'Distance between the two points';
 
-  $('eyeField').style.display = mode === 'eye' ? '' : 'none';
-  $('centerNote').style.display = mode === 'center' ? '' : 'none';
+  $('gapLabel').textContent = 'Gap between pieces' + (uni || n < 2 ? '' : ' (default — used when a piece\u2019s own gap is blank)');
+
+  $('heightPanel').querySelector('.seg').style.display = isStairline ? 'none' : '';
+  $('eyeField').style.display = (mode === 'eye' && !isStairline) ? '' : 'none';
+  $('centerNote').style.display = (mode === 'center' && !isStairline) ? '' : 'none';
+  $('stairlineHeightNote').classList.toggle('hide', !isStairline);
   $('modeEye').setAttribute('aria-pressed', mode === 'eye');
   $('modeCenter').setAttribute('aria-pressed', mode === 'center');
 }
@@ -688,21 +805,64 @@ function num(id, label, opts){
 
 function readInputs(){
   var n = Math.max(1, Math.min(12, parseInt($('count').value,10) || 1));
+  var layoutVal = n > 1 ? $('layout').value : 'row';
+  var isFixedStair = (layoutVal === 'stairUp' || layoutVal === 'stairDown');
+  var isStairline = (layoutVal === 'stairline');
   var items = [];
+  var customGaps = null; // null = use the global gap everywhere
   if($('uniform').value === '1'){
     var w = num('fw','the width of each piece',{positive:true});
     var h = num('fh','the height of each piece',{positive:true});
     for(var i=0;i<n;i++) items.push({w:w,h:h});
   } else {
-    var rows = $('perFrame').querySelectorAll('.frame-row');
+    var rows = $('perFrame').querySelectorAll('.frame-card');
+    customGaps = [];
     for(var j=0;j<rows.length;j++){
-      var wi = P(rows[j].querySelector('.fw').value);
-      var hi = P(rows[j].querySelector('.fh').value);
+      var fwEl = rows[j].querySelector('.fw'), fhEl = rows[j].querySelector('.fh');
+      var fdEl = rows[j].querySelector('.fdrop'), fgEl = rows[j].querySelector('.fgap'), fsEl = rows[j].querySelector('.fstair');
+      var wi = P(fwEl.value), hi = P(fhEl.value);
       var bad = (wi === null || hi === null || !(wi > 0) || !(hi > 0));
-      rows[j].querySelector('.fw').setAttribute('aria-invalid', (wi===null||!(wi>0)));
-      rows[j].querySelector('.fh').setAttribute('aria-invalid', (hi===null||!(hi>0)));
+      fwEl.setAttribute('aria-invalid', (wi===null||!(wi>0)));
+      fhEl.setAttribute('aria-invalid', (hi===null||!(hi>0)));
       if(bad) throw new Error('Piece #' + (j+1) + ' needs a width and a height above zero.');
-      items.push({w:wi,h:hi});
+
+      var item = {w:wi, h:hi};
+      if(fdEl && fdEl.value.trim()){
+        var dv = P(fdEl.value);
+        if(dv === null || dv < 0){
+          fdEl.setAttribute('aria-invalid','true');
+          throw new Error('Piece #' + (j+1) + '\u2019s drop isn\u2019t a measurement I can read.');
+        }
+        fdEl.setAttribute('aria-invalid','false');
+        item.drop = dv;
+      } else if(fdEl){ fdEl.setAttribute('aria-invalid','false'); }
+
+      if(fsEl && fsEl.value.trim()){
+        var sv = P(fsEl.value);
+        if(sv === null || sv < 0){
+          fsEl.setAttribute('aria-invalid','true');
+          throw new Error('Piece #' + (j+1) + '\u2019s height above the stair line isn\u2019t a measurement I can read.');
+        }
+        fsEl.setAttribute('aria-invalid','false');
+        item.stairGap = sv;
+      } else if(fsEl){ fsEl.setAttribute('aria-invalid','false'); }
+
+      items.push(item);
+
+      if(fgEl){
+        if(fgEl.value.trim()){
+          var gv = P(fgEl.value);
+          if(gv === null || gv < 0){
+            fgEl.setAttribute('aria-invalid','true');
+            throw new Error('The gap after piece #' + (j+1) + ' isn\u2019t a measurement I can read.');
+          }
+          fgEl.setAttribute('aria-invalid','false');
+          customGaps.push(gv);
+        } else {
+          fgEl.setAttribute('aria-invalid','false');
+          customGaps.push(null);
+        }
+      }
     }
   }
 
@@ -715,9 +875,22 @@ function readInputs(){
   };
 
   var wallH = num('wallH','the wall height',{optional:true, def:0});
-  if(mode === 'center' && !(wallH > 0)){
+  if(mode === 'center' && !isStairline && !(wallH > 0)){
     $('wallH').setAttribute('aria-invalid','true');
     throw new Error('Centering on the wall needs the wall height.');
+  }
+
+  var globalGap = n > 1 ? num('gap','the gap',{optional:true, def:0}) : 0;
+  var gapParam = customGaps
+    ? customGaps.map(function(g){ return g === null ? globalGap : g; })
+    : globalGap;
+
+  var stairY1 = 0, stairY2 = 0, stairStartX = 0, stairGapDefault = 0;
+  if(isStairline){
+    stairY1 = num('stairY1','the stair line height at the left edge',{});
+    stairY2 = num('stairY2','the stair line height at the right edge',{});
+    stairStartX = num('stairStartX','the first piece\u2019s starting position',{optional:true, def:0});
+    stairGapDefault = num('stairGapDefault','the default height above the stair line',{optional:true, def:4});
   }
 
   return {
@@ -725,13 +898,17 @@ function readInputs(){
     wallH: wallH,
     obstruct: num('obstruct','the obstruction height',{optional:true, def:0}),
     mode: mode,
-    eyeH: mode === 'eye' ? num('eyeH','the center height',{positive:true}) : 0,
+    eyeH: (mode === 'eye' && !isStairline) ? num('eyeH','the center height',{positive:true}) : 0,
     items: items,
-    layout: n > 1 ? $('layout').value : 'row',
-    gap: n > 1 ? num('gap','the gap',{optional:true, def:0}) : 0,
-    rise: n > 1 ? num('rise','the rise per step',{optional:true, def:0}) : 0,
+    layout: layoutVal,
+    gap: gapParam,
+    rise: (isFixedStair) ? num('rise','the rise per step',{optional:true, def:0}) : 0,
     cols: Math.max(1, parseInt($('cols').value,10) || 1),
-    hw: hw
+    hw: hw,
+    stairY1: stairY1,
+    stairY2: stairY2,
+    stairStartX: stairStartX,
+    stairGapDefault: stairGapDefault
   };
 }
 
@@ -755,9 +932,16 @@ function renderMarks(res){
     });
   });
   var g = res.group;
-  html += '<article class="mark-card" style="border-left-color:var(--tape)"><h3>The group</h3><div class="meta">' +
-    'Overall ' + F(g.w) + ' wide by ' + F(g.h) + ' tall · center height ' + F(res.targetCy) +
-    ' · outer edges ' + F(g.minX) + ' and ' + F(g.maxX) + ' from the left.</div></article>';
+  var meta;
+  if(res.stairIncline !== undefined){
+    var riserPer12 = Math.tan(res.stairIncline * Math.PI / 180) * 12;
+    meta = 'Overall ' + F(g.w) + ' wide by ' + F(g.h) + ' tall · outer edges ' + F(g.minX) + ' and ' + F(g.maxX) +
+      ' from the left · following your stair line at ' + res.stairIncline.toFixed(1) + '\u00b0 (' + F(riserPer12) + ' rise per 12" run)';
+  } else {
+    meta = 'Overall ' + F(g.w) + ' wide by ' + F(g.h) + ' tall · center height ' + F(res.targetCy) +
+      ' · outer edges ' + F(g.minX) + ' and ' + F(g.maxX) + ' from the left';
+  }
+  html += '<article class="mark-card" style="border-left-color:var(--tape)"><h3>The group</h3><div class="meta">' + meta + '.</div></article>';
   host.innerHTML = html;
 
   var wh = res.warnings.map(function(w){ return '<div class="warn">' + w + '</div>'; }).join('');
@@ -774,7 +958,12 @@ function textReport(res){
         ': ' + F(nail.x) + ' across, ' + F(nail.y) + ' up from floor' + extra);
     });
   });
-  lines.push('Group: ' + F(res.group.w) + ' x ' + F(res.group.h) + ', center at ' + F(res.targetCy));
+  if(res.stairIncline !== undefined){
+    var riserPer12b = Math.tan(res.stairIncline * Math.PI / 180) * 12;
+    lines.push('Group: ' + F(res.group.w) + ' x ' + F(res.group.h) + ', following the stair line at ' + res.stairIncline.toFixed(1) + ' degrees (' + F(riserPer12b) + ' rise per 12" run)');
+  } else {
+    lines.push('Group: ' + F(res.group.w) + ' x ' + F(res.group.h) + ', center at ' + F(res.targetCy));
+  }
   res.warnings.forEach(function(w){ lines.push('! ' + w); });
   return lines.join('\n');
 }
@@ -844,8 +1033,9 @@ function calculate(){
 function snapshot(){
   var o = {mode:mode, perFrame:[]};
   FIELDS.forEach(function(f){ o[f] = $(f).value; });
-  $('perFrame').querySelectorAll('.frame-row').forEach(function(r){
-    o.perFrame.push([r.querySelector('.fw').value, r.querySelector('.fh').value]);
+  $('perFrame').querySelectorAll('.frame-card').forEach(function(r){
+    var fd = r.querySelector('.fdrop'), fg = r.querySelector('.fgap'), fs = r.querySelector('.fstair');
+    o.perFrame.push([r.querySelector('.fw').value, r.querySelector('.fh').value, fd ? fd.value : '', fg ? fg.value : '', fs ? fs.value : '']);
   });
   return o;
 }
@@ -855,10 +1045,13 @@ function restore(o){
   FIELDS.forEach(function(f){ if(o[f] !== undefined) $(f).value = o[f]; });
   syncUI();
   if(o.perFrame && o.perFrame.length){
-    var rows = $('perFrame').querySelectorAll('.frame-row');
+    var rows = $('perFrame').querySelectorAll('.frame-card');
     for(var i=0;i<rows.length && i<o.perFrame.length;i++){
       rows[i].querySelector('.fw').value = o.perFrame[i][0];
       rows[i].querySelector('.fh').value = o.perFrame[i][1];
+      var fd = rows[i].querySelector('.fdrop'); if(fd && o.perFrame[i][2] !== undefined) fd.value = o.perFrame[i][2];
+      var fg = rows[i].querySelector('.fgap'); if(fg && o.perFrame[i][3] !== undefined) fg.value = o.perFrame[i][3];
+      var fs = rows[i].querySelector('.fstair'); if(fs && o.perFrame[i][4] !== undefined) fs.value = o.perFrame[i][4];
     }
   }
 }
@@ -915,8 +1108,9 @@ $('reset').addEventListener('click', function(){
   });
   $('count').value = '1'; $('eyeH').value = '57'; $('gap').value = '3';
   $('rise').value = '6'; $('cols').value = '2'; $('obstruct').value = '0';
+  $('stairStartX').value = '0'; $('stairGapDefault').value = '4';
   $('tvDiag').value = '';
-  mode = 'eye';
+  mode = 'center';
   syncUI();
   $('marks').innerHTML = '<p class="empty">Fill in the wall and the piece, then hit Mark it.</p>';
   $('warnings').innerHTML = '';
