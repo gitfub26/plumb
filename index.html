@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Plumb — nail mark calculator</title>
-<meta name="theme-color" content="#16181c">
+<meta name="theme-color" content="#f6f8fb">
 <meta name="description" content="Offline calculator for centered picture-hanging and TV-mount nail marks.">
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAADA0lEQVR4nO3dv23TQRiA4RhlACrLhcssQMQAbJEZmIgZskUGQGGBDMEGoaIIkmUHfncX8j5PZze+4t7vzpL/7PaH4/MVRH1YvQBYSQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZAmANKuVy+g7On+9sXjm7vHRSvpcgKQJgDSBECaAEgTAGkCIE0ApAmANAGQJgDSBECazwIt9PObP+dZzQlAmgBIEwBpAiBNAKQJgDQBkCYA0gRAmgBIEwBpAiBNAKQJgDQBkCYA0gSwyPcvn1YvgSsBLHFq84tiPgFMdm6Ti2AuAUx06eYWwTy7/eHom9kX+B835eeHH6uX8OY5AUgTAGkCIM17gMkueS/h7j6PE2Cyc5vb5p9LAAuc2uQ2/3wCWMRmfxsEQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZAmANKuVy+g7OPX3csnHpYsI80JQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA0AZC22x+Oz6sX8V483d9Oe62bu8dpr/WeOQFIE8CGZk1l0387AiBNABsbPZ1N/20JgDQBDDBqSpv+2xMAaQIYZOtpbfqPIQDSBECaAAba6tri+jOOAEgTwGD/Or1N/7EEQJoAJvjbKW76jycA0gQwyWunuek/hwBIE8BEl051038eAZAmANIEMNm5643rz1wCIE0AC5ya8qb/fAIgTQCL/DntTf81BECaABb6PfVN/3UEQJpfhybNCUCaAEj7BcSHSpPlgozeAAAAAElFTkSuQmCC">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -179,22 +179,96 @@ footer{padding:0 18px 28px;font-family:var(--mono);font-size:11px;color:var(--ch
 @media (prefers-reduced-motion:no-preference){
   .mark-card{transition:border-color .15s ease}
 }
+
+
+/* ===== Plumb v2 — friendly light workspace ===== */
+:root{
+  --graphite:#f6f8fb;
+  --graphite-2:#ffffff;
+  --graphite-3:#f8fafc;
+  --chalk:#172033;
+  --chalk-dim:#667085;
+  --tape:#f4b740;
+  --line:#2f80ed;
+  --mark:#e5484d;
+  --rule:#dfe5ec;
+  --soft:#eef3f8;
+  --soft-blue:#eef6ff;
+  --shadow:0 8px 24px rgba(20,35,55,.07);
+}
+body{background:#f4f7fa;color:var(--chalk);font-size:15px;}
+.masthead{
+  max-width:none;background:#fff;border-bottom:1px solid var(--rule);padding:16px clamp(18px,4vw,40px);
+  align-items:center;box-shadow:0 1px 0 rgba(20,35,55,.02);position:relative;z-index:2;
+}
+.brand-block{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.wordmark{font-size:30px;letter-spacing:.08em;color:#182230}.wordmark span{color:#e4a82e}
+.tagline{font-family:var(--body);font-size:13px;letter-spacing:0;color:#667085}
+.offline-note{font-family:var(--body);font-size:12px;color:#667085;background:#f3f6f9;border:1px solid var(--rule);padding:6px 10px;border-radius:999px}
+.welcome{max-width:1240px;margin:22px auto 0;padding:0 22px;display:flex;justify-content:space-between;gap:24px;align-items:end}
+.welcome h1{font-family:var(--body);font-size:clamp(25px,3vw,36px);letter-spacing:-.035em;line-height:1.12;margin:4px 0 8px;color:#101828}
+.welcome p{margin:0;max-width:720px;color:#667085;font-size:14px;line-height:1.6}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.12em;color:#b37c10}
+.step-strip{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.step-strip span{background:#fff;border:1px solid var(--rule);border-radius:999px;padding:7px 11px;color:#475467;font-size:12px;white-space:nowrap}
+.step-strip b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#fff4d5;color:#9b6900;margin-right:5px}
+.wrap{max-width:1240px;padding:22px;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.wrap{grid-template-columns:minmax(480px,560px) minmax(0,1fr)}.col-out{top:20px}}
+.col-in,.col-out{gap:16px}
+.panel{background:#fff;border:1px solid var(--rule);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.panel > h2{font-family:var(--body);text-transform:none;letter-spacing:-.01em;font-size:15px;font-weight:750;padding:14px 16px;background:#fff;border-bottom:1px solid #edf1f5;color:#182230;display:flex;align-items:center;gap:9px}
+.panel > h2 small{font-size:11px;font-weight:500;letter-spacing:0;color:#98a2b3;margin-left:auto;text-align:right}
+.panel > h2 .num{font-family:var(--body);font-size:11px;color:#8a5e00;background:#fff2c6;border:1px solid #f0d487;border-radius:999px;width:24px;height:24px;padding:0;display:inline-grid;place-items:center}
+.panel-body{padding:16px;gap:14px}
+.field{gap:6px}.field > label{font-size:12px;font-weight:650;color:#475467;letter-spacing:0}.hint{font-family:var(--body);font-size:11.5px;color:#7b8794;line-height:1.45}
+input[type=text],input[type=number],select{background:#fff;border:1px solid #cfd8e3;border-radius:9px;padding:11px 12px;font-family:var(--body);font-size:15px;color:#182230;box-shadow:inset 0 1px 1px rgba(20,35,55,.02)}
+input::placeholder{color:#a7b0bd} select{cursor:pointer}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid rgba(47,128,237,.18);outline-offset:1px;border-color:#2f80ed}
+.seg{border:1px solid #cfd8e3;border-radius:10px;padding:3px;background:#f3f6f9;gap:3px}.seg button{background:transparent;padding:9px 8px;border-radius:7px;font-family:var(--body);text-transform:none;letter-spacing:0;font-size:13px;color:#667085}.seg button[aria-pressed=true]{background:#fff;color:#182230;font-weight:700;box-shadow:0 1px 3px rgba(20,35,55,.10)}
+.btn{background:#fff;border:1px solid #cfd8e3;border-radius:9px;padding:10px 14px;color:#344054;font-weight:600}.btn:hover{border-color:#9eacbb;background:#f8fafc}.btn-primary{background:#1f6feb;color:#fff;border-color:#1f6feb;font-family:var(--body);text-transform:none;letter-spacing:0;font-size:15px;padding:13px 16px;box-shadow:0 5px 14px rgba(31,111,235,.18)}.btn-primary:hover{background:#195fc9;border-color:#195fc9}
+.btn-small{font-family:var(--body);font-size:12px;padding:7px 10px}.btn-row{gap:9px}
+.frame-card{background:#f8fafc;border:1px solid #dde4ec;border-radius:10px;padding:12px}.frame-card .fc-head{font-family:var(--body);font-weight:700;color:#344054}.frame-card .fc-last,.frame-card .field label{font-family:var(--body);color:#7b8794}
+.preview-wrap{padding:18px;background:linear-gradient(#f8fafc,#f8fafc),repeating-linear-gradient(0deg,transparent 0 23px,rgba(37,52,73,.03) 23px 24px);min-height:300px;display:flex;align-items:center}.legend{font-family:var(--body);font-size:11.5px;color:#667085;padding:10px 16px 14px;border-top:1px solid #edf1f5}
+.mark-card{border:1px solid #e1e7ee;border-left:4px solid var(--mark);border-radius:10px;padding:12px 13px;background:#fff}.mark-card h3{font-family:var(--body);text-transform:none;letter-spacing:0;font-size:12px;color:#667085}.coord .k{font-size:10px;color:#7b8794}.coord .v{font-family:var(--body);font-size:23px;color:#b27700}.coord .v-alt{color:#2375d8}.meta{font-family:var(--body);color:#7b8794}.warn{border:1px solid #f3b6b8;background:#fff4f4;color:#8f2529}.empty{color:#7b8794;background:#f8fafc;border:1px dashed #ccd5df;border-radius:10px;padding:14px;margin:0}
+.tape-wrap{max-width:1240px;padding:0 22px;margin:0 auto 22px}.tape-wrap .panel{box-shadow:none}footer{max-width:1240px;padding:0 22px 32px;font-family:var(--body);font-size:11.5px;color:#7b8794}
+@media(max-width:700px){
+  .masthead{padding:13px 16px}.wordmark{font-size:27px}.tagline{display:none}.offline-note{margin-left:auto;font-size:10px;padding:5px 8px}
+  .welcome{margin-top:16px;padding:0 14px;display:block}.welcome h1{font-size:25px}.welcome p{font-size:13px}.step-strip{justify-content:flex-start;margin-top:12px}
+  .wrap{padding:14px;gap:14px}.panel{border-radius:12px;box-shadow:0 4px 16px rgba(20,35,55,.05)}.panel > h2{padding:13px 14px}.panel > h2 small{display:none}.panel-body{padding:14px}.row,.row-3{grid-template-columns:1fr}.btn-primary{min-height:48px}.preview-wrap{min-height:240px;padding:10px}
+  .tape-wrap{padding:0 14px}.tape-wrap .panel-body{overflow-x:auto}.tape-svg{min-width:720px}
+}
+
 </style>
 </head>
 <body>
 
 <header class="masthead">
-  <div class="wordmark">Plumb<span>.</span></div>
-  <div class="tagline">centered nail marks · inches · offline</div>
-  <div class="offline-note" id="netnote">ready</div>
+  <div class="brand-block">
+    <div class="wordmark">Plumb<span>.</span></div>
+    <div class="tagline">Picture & TV hanging calculator</div>
+  </div>
+  <div class="offline-note" id="netnote">Ready · works offline</div>
 </header>
+
+<section class="welcome" aria-label="How to use Plumb">
+  <div>
+    <span class="eyebrow">QUICK SETUP</span>
+    <h1>Get the exact marks before you drill.</h1>
+    <p>Enter your wall, what you're hanging, and the hardware on the back. Plumb calculates the exact left-to-right and floor-to-mark measurements.</p>
+  </div>
+  <div class="step-strip">
+    <span><b>1</b> Measure</span>
+    <span><b>2</b> Arrange</span>
+    <span><b>3</b> Mark</span>
+  </div>
+</section>
 
 <div class="wrap">
   <!-- ================= INPUTS ================= -->
   <div class="col-in">
 
     <section class="panel">
-      <h2><span class="num">1</span> The wall</h2>
+      <h2><span class="num">1</span> Wall measurements <small>Start here</small></h2>
       <div class="panel-body">
         <div class="row">
           <div class="field">
@@ -215,7 +289,7 @@ footer{padding:0 18px 28px;font-family:var(--mono);font-size:11px;color:var(--ch
     </section>
 
     <section class="panel" id="heightPanel">
-      <h2><span class="num">2</span> How high</h2>
+      <h2><span class="num">2</span> Vertical position <small>Choose the center height</small></h2>
       <div class="panel-body">
         <div class="seg" role="group" aria-label="Vertical placement mode">
           <button type="button" id="modeCenter" aria-pressed="true">Center on wall</button>
@@ -236,7 +310,7 @@ footer{padding:0 18px 28px;font-family:var(--mono);font-size:11px;color:var(--ch
     </section>
 
     <section class="panel">
-      <h2><span class="num">3</span> What's hanging</h2>
+      <h2><span class="num">3</span> Item size <small>Picture, frame, mirror, or TV</small></h2>
       <div class="panel-body">
         <div class="row">
           <div class="field">
@@ -283,7 +357,7 @@ footer{padding:0 18px 28px;font-family:var(--mono);font-size:11px;color:var(--ch
     </section>
 
     <section class="panel" id="layoutPanel">
-      <h2><span class="num">4</span> Arrangement</h2>
+      <h2><span class="num">4</span> Arrangement <small>Only needed for multiple pieces</small></h2>
       <div class="panel-body">
         <div class="field">
           <label for="layout">Shape of the group</label>
@@ -339,7 +413,7 @@ footer{padding:0 18px 28px;font-family:var(--mono);font-size:11px;color:var(--ch
     </section>
 
     <section class="panel">
-      <h2><span class="num">5</span> The hardware</h2>
+      <h2><span class="num">5</span> Hanging hardware <small>Measure the back of the item</small></h2>
       <div class="panel-body">
         <div class="field">
           <label for="hw">What holds it up</label>
@@ -368,12 +442,12 @@ footer{padding:0 18px 28px;font-family:var(--mono);font-size:11px;color:var(--ch
     </section>
 
     <div class="btn-row">
-      <button type="button" class="btn btn-primary" id="calc" style="flex:1">Mark it</button>
-      <button type="button" class="btn" id="reset">Reset fields</button>
+      <button type="button" class="btn btn-primary" id="calc" style="flex:1">Calculate marks</button>
+      <button type="button" class="btn" id="reset">Clear</button>
     </div>
 
     <section class="panel">
-      <h2><span class="num">6</span> Saved setups</h2>
+      <h2>Saved setups <small>Optional</small></h2>
       <div class="panel-body">
         <div class="btn-row">
           <input type="text" id="presetName" placeholder="Name this setup" style="flex:1;min-width:120px">
@@ -394,17 +468,17 @@ footer{padding:0 18px 28px;font-family:var(--mono);font-size:11px;color:var(--ch
   <!-- ================= OUTPUT ================= -->
   <div class="col-out">
     <section class="panel">
-      <h2>Elevation</h2>
+      <h2>Wall preview <small>Visual check</small></h2>
       <div class="preview-wrap"><svg id="preview" viewBox="0 0 600 380" role="img" aria-label="Scale drawing of the wall with nail marks"></svg></div>
       <div class="legend">Red crosshair = drive it here. Blue dashes = wall centerline. Yellow line = center height of the group.</div>
     </section>
 
     <section class="panel">
-      <h2>Where to mark</h2>
+      <h2>Your exact marks <small>Measure from the left wall edge and floor</small></h2>
       <div class="panel-body">
         <div class="warnings" id="warnings"></div>
-        <div class="marks" id="marks"><p class="empty">Fill in the wall and the piece, then hit Mark it.</p></div>
-        <div class="btn-row"><button type="button" class="btn" id="copy">Copy the list</button></div>
+        <div class="marks" id="marks"><p class="empty">Enter the wall and item measurements, then choose Calculate marks.</p></div>
+        <div class="btn-row"><button type="button" class="btn" id="copy">Copy measurements</button></div>
       </div>
     </section>
   </div>
@@ -412,7 +486,7 @@ footer{padding:0 18px 28px;font-family:var(--mono);font-size:11px;color:var(--ch
 
 <div class="tape-wrap">
   <section class="panel">
-    <h2>Reading the tape</h2>
+    <h2>Tape-measure guide <small>Quick fraction reference</small></h2>
     <div class="panel-body">
       <svg class="tape-svg" viewBox="0 0 960 232" role="img" aria-label="Reference diagram of one inch on a tape measure, divided into sixteenths">
         <line x1="40" y1="40" x2="920" y2="40" stroke="var(--chalk-dim)" stroke-width="2"/>
@@ -979,29 +1053,29 @@ function renderPreview(res, inp){
   var Y = function(v){ return oy - v*s; };
   var p = [];
 
-  p.push('<rect x="'+X(0)+'" y="'+Y(wallH)+'" width="'+(wallW*s)+'" height="'+(wallH*s)+'" fill="#1b1e24" stroke="#4b5462"/>');
-  p.push('<line x1="'+(X(0)-14)+'" y1="'+Y(0)+'" x2="'+(X(wallW)+14)+'" y2="'+Y(0)+'" stroke="#6b7686" stroke-width="2"/>');
+  p.push('<rect x="'+X(0)+'" y="'+Y(wallH)+'" width="'+(wallW*s)+'" height="'+(wallH*s)+'" fill="#ffffff" stroke="#b8c4d1"/>');
+  p.push('<line x1="'+(X(0)-14)+'" y1="'+Y(0)+'" x2="'+(X(wallW)+14)+'" y2="'+Y(0)+'" stroke="#9aa8b7" stroke-width="2"/>');
 
   // ruler ticks every 12"
   for(var t=0;t<=wallW;t+=12){
-    p.push('<line x1="'+X(t)+'" y1="'+Y(0)+'" x2="'+X(t)+'" y2="'+(Y(0)+6)+'" stroke="#6b7686"/>');
-    p.push('<text x="'+X(t)+'" y="'+(Y(0)+18)+'" fill="#7d8695" font-size="9" font-family="monospace" text-anchor="middle">'+t+'</text>');
+    p.push('<line x1="'+X(t)+'" y1="'+Y(0)+'" x2="'+X(t)+'" y2="'+(Y(0)+6)+'" stroke="#9aa8b7"/>');
+    p.push('<text x="'+X(t)+'" y="'+(Y(0)+18)+'" fill="#7b8794" font-size="9" font-family="monospace" text-anchor="middle">'+t+'</text>');
   }
   for(var u=0;u<=wallH;u+=12){
-    p.push('<line x1="'+X(0)+'" y1="'+Y(u)+'" x2="'+(X(0)-6)+'" y2="'+Y(u)+'" stroke="#6b7686"/>');
-    p.push('<text x="'+(X(0)-9)+'" y="'+(Y(u)+3)+'" fill="#7d8695" font-size="9" font-family="monospace" text-anchor="end">'+u+'</text>');
+    p.push('<line x1="'+X(0)+'" y1="'+Y(u)+'" x2="'+(X(0)-6)+'" y2="'+Y(u)+'" stroke="#9aa8b7"/>');
+    p.push('<text x="'+(X(0)-9)+'" y="'+(Y(u)+3)+'" fill="#7b8794" font-size="9" font-family="monospace" text-anchor="end">'+u+'</text>');
   }
 
   if(inp.obstruct > 0){
-    p.push('<rect x="'+X(0)+'" y="'+Y(inp.obstruct)+'" width="'+(wallW*s)+'" height="'+(inp.obstruct*s)+'" fill="rgba(255,255,255,.05)"/>');
+    p.push('<rect x="'+X(0)+'" y="'+Y(inp.obstruct)+'" width="'+(wallW*s)+'" height="'+(inp.obstruct*s)+'" fill="rgba(47,128,237,.05)"/>');
   }
 
   p.push('<line x1="'+X(wallW/2)+'" y1="'+Y(wallH)+'" x2="'+X(wallW/2)+'" y2="'+Y(0)+'" stroke="#4ea3d9" stroke-width="1" stroke-dasharray="5 5" opacity=".8"/>');
   p.push('<line x1="'+X(0)+'" y1="'+Y(res.targetCy)+'" x2="'+X(wallW)+'" y2="'+Y(res.targetCy)+'" stroke="#f2c14e" stroke-width="1" opacity=".55"/>');
 
   res.frames.forEach(function(f){
-    p.push('<rect x="'+X(f.left)+'" y="'+Y(f.top)+'" width="'+(f.w*s)+'" height="'+(f.h*s)+'" fill="rgba(236,238,242,.07)" stroke="#eceef2" stroke-width="1.2"/>');
-    p.push('<text x="'+X(f.cx)+'" y="'+(Y(f.cy)+4)+'" fill="#9aa2b1" font-size="11" font-family="monospace" text-anchor="middle">'+f.index+'</text>');
+    p.push('<rect x="'+X(f.left)+'" y="'+Y(f.top)+'" width="'+(f.w*s)+'" height="'+(f.h*s)+'" fill="rgba(47,128,237,.045)" stroke="#7f8ea3" stroke-width="1.2"/>');
+    p.push('<text x="'+X(f.cx)+'" y="'+(Y(f.cy)+4)+'" fill="#667085" font-size="11" font-family="monospace" text-anchor="middle">'+f.index+'</text>');
     f.nails.forEach(function(nail){
       var cx = X(nail.x), cy = Y(nail.y);
       p.push('<line x1="'+(cx-6)+'" y1="'+cy+'" x2="'+(cx+6)+'" y2="'+cy+'" stroke="#e2584d" stroke-width="1.6"/>');
@@ -1112,7 +1186,7 @@ $('reset').addEventListener('click', function(){
   $('tvDiag').value = '';
   mode = 'center';
   syncUI();
-  $('marks').innerHTML = '<p class="empty">Fill in the wall and the piece, then hit Mark it.</p>';
+  $('marks').innerHTML = '<p class="empty">Enter the wall and item measurements, then choose Calculate marks.</p>';
   $('warnings').innerHTML = '';
   $('preview').innerHTML = '';
   saveLast();
